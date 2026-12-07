@@ -25,6 +25,7 @@ import SidebarActionsHeader from 'dashboard/components-next/SidebarActionsHeader
 import LinearIssuesList from 'dashboard/components/widgets/conversation/linear/IssuesList.vue';
 import LinearSetupCTA from 'dashboard/components/widgets/conversation/linear/LinearSetupCTA.vue';
 import StripeCustomer from 'dashboard/components/widgets/conversation/StripeCustomer.vue';
+import KPromotoraConversationCard from '../kPromotora/ConversationCard.vue';
 
 const props = defineProps({
   conversationId: {
@@ -151,6 +152,7 @@ onMounted(() => {
       @close="closeContactPanel"
     />
     <ContactInfo :contact="contact" :channel-type="channelType" />
+    <KPromotoraConversationCard :conversation-id="conversationId" />
     <div class="px-2 pb-8 list-group">
       <Draggable
         :list="conversationSidebarItems"

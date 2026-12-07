@@ -97,7 +97,11 @@ RUN if [ "$RAILS_ENV" = "production" ]; then \
   fi
 
 # Generate .git_sha file with current commit hash
-RUN git rev-parse HEAD > /app/.git_sha
+ARG CHATWOOT_GIT_SHA
+RUN if [ -n "$CHATWOOT_GIT_SHA" ]; then \
+  printf '%s\n' "$CHATWOOT_GIT_SHA" | grep -Eq '^[0-9a-f]{40}$' \
+  && printf '%s\n' "$CHATWOOT_GIT_SHA" > /app/.git_sha; \
+  else git rev-parse HEAD > /app/.git_sha; fi
 
 # Remove unnecessary files
 RUN rm -rf /gems/ruby/3.4.0/cache/*.gem \

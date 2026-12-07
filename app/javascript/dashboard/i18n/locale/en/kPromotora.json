@@ -1,0 +1,22 @@
+{
+  "K_PROMOTORA": {
+    "TITLE": "K Promotora",
+    "OVERVIEW": "Overview",
+    "CLT_WORKER": "CLT pipeline",
+    "READ_ONLY": "Financial operations · read only",
+    "FORBIDDEN": "Your account has not been granted access to this module.",
+    "UNAVAILABLE": "The K Promotora service is unavailable. Try again.",
+    "NOT_CONFIGURED": "Real processing is not configured. No real operation is started from this panel.",
+    "ENVIRONMENT": "Environment",
+    "PERIOD": "Period",
+    "DAYS": "Last {days} days",
+    "REFRESH": "Refresh",
+    "PRODUCT": "Product",
+    "STATE": "Stage",
+    "COUNT": "Requests",
+    "NO_DATA": "—",
+    "EMPTY": "No requests in this scope.",
+    "NO_LINKED_JOURNEY": "No financial request linked to this conversation.",
+    "METRICS": { "created": "Created proposals", "paid": "Paid proposals", "cancelled": "Cancelled proposals" }
+  }
+}

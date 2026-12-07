@@ -13,6 +13,7 @@ import { useSidebarKeyboardShortcuts } from './useSidebarKeyboardShortcuts';
 import { vOnClickOutside } from '@vueuse/components';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { useWindowSize, useEventListener } from '@vueuse/core';
+import { useKPromotoraAccess } from 'dashboard/composables/useKPromotoraAccess';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import SidebarGroup from './SidebarGroup.vue';
@@ -69,6 +70,7 @@ const isMobile = computed(() => windowWidth.value < 768);
 
 const accountId = useMapGetter('getCurrentAccountId');
 const currentUserId = useMapGetter('getCurrentUserID');
+const { canReadOverview: canReadKPromotora } = useKPromotoraAccess();
 const isFeatureEnabledonAccount = useMapGetter(
   'accounts/isFeatureEnabledonAccount'
 );
@@ -766,6 +768,22 @@ const menuItems = computed(() => {
         },
       ],
     },
+    ...(canReadKPromotora.value
+      ? [
+          {
+            name: 'K Promotora',
+            label: t('K_PROMOTORA.TITLE'),
+            icon: 'i-lucide-landmark',
+            children: [
+              {
+                name: 'K Promotora Overview',
+                label: t('K_PROMOTORA.OVERVIEW'),
+                to: accountScopedRoute('k_promotora_overview'),
+              },
+            ],
+          },
+        ]
+      : []),
     {
       name: 'Portals',
       label: t('SIDEBAR.HELP_CENTER.TITLE'),

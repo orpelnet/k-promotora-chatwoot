@@ -56,6 +56,11 @@ Rails.application.routes.draw do
         end
 
         scope module: :accounts do
+          resource :k_promotora, only: [], controller: 'k_promotora' do
+            get :capabilities
+            get :overview
+            get 'conversations/:conversation_id', action: :conversation, as: :conversation
+          end
           if ChatwootApp.enterprise?
             resources :monitors, only: [:index, :show, :create, :update, :destroy] do
               collection do

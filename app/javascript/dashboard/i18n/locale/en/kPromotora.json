@@ -152,7 +152,15 @@
         "marketing_save": "Save campaign draft",
         "marketing_approve": "Approve campaign package",
         "marketing_asset_attach": "Attach reviewed creative",
-        "marketing_asset_select": "Select creative"
+        "marketing_asset_select": "Select creative",
+        "marketing_meta_configure": "Configure Meta Ads integration",
+        "marketing_meta_validate": "Validate saved Meta Ads connection",
+        "marketing_meta_bind": "Select the reviewed partner and product",
+        "marketing_meta_create": "Create or continue a paused campaign",
+        "marketing_meta_preview": "Request exact Meta Ads previews",
+        "marketing_meta_activate": "Activate the approved campaign",
+        "marketing_meta_pause": "Pause the Meta Ads campaign",
+        "marketing_meta_reconcile": "Reconcile existing Meta Ads objects"
       },
       "OPERATORS": {
         "ageRange": "Age between",
@@ -415,6 +423,80 @@
       "COMMERCIAL": "I verified the commercial source, facts, disclosures and validity.",
       "APPROVE": "Review package approval",
       "ATTACH_FIRST": "Confirm the selected file attachment before reviewing package approval."
+    },
+    "META": {
+      "TITLE": "Meta Ads",
+      "CARD_HELP": "Configure the advertising account, Page, Instagram and protected access token for K Promotora campaigns.",
+      "CONFIGURE": "Configure",
+      "CONNECTION_HELP": "Save the integration and validate account access. Read access validation does not authorize publishing or spending.",
+      "DISABLED": "Meta Ads configuration is not enabled for this project.",
+      "REFRESH": "Refresh status",
+      "VERIFIED": "Account read access verified",
+      "CONFIGURED": "Configured; validation pending",
+      "NOT_CONFIGURED": "Not configured",
+      "WRITES_OFF": "Remote publishing and spending remain disabled.",
+      "TOKEN": "Access token",
+      "KEEP_TOKEN": "Leave empty to keep the saved token",
+      "NEW_TOKEN": "Enter a protected Meta access token",
+      "CHECK_FAILED": "Validation failed. Review the token, account IDs and Meta permissions before trying again.",
+      "TOKEN_HELP": "The token is encrypted in the backend and will not be displayed again. Saving requires identity confirmation.",
+      "SAVE": "Review integration settings",
+      "VALIDATE": "Validate account and Page",
+      "EDIT_SETTINGS": "Edit settings and discard this review",
+      "CONFIG_REASON": "Review Meta Ads integration settings and access",
+      "FIELDS": {
+        "account": "Ad account ID",
+        "page": "Facebook Page ID",
+        "instagram": "Instagram account ID (optional)",
+        "destination": "WhatsApp number with country code",
+        "budgetCap": "Total reserved campaign budget limit (BRL)",
+        "category": "Special ad category",
+        "apiVersion": "Marketing API version"
+      },
+      "FINANCIAL": "Financial products and services",
+      "NO_CATEGORY": "No special category — confirm applicability",
+      "CAMPAIGN_TITLE": "Meta Ads campaign operations",
+      "OBSERVED": "Last observed Meta delivery status:",
+      "UNSAVED": "Save the draft before preparing a Meta operation.",
+      "REASON": "Reason for this operation (at least 10 characters)",
+      "BINDING": "Partner and product account",
+      "CHOOSE": "Choose an option",
+      "BINDING_REVIEW": "I checked that this commercial source applies to the selected partner and product.",
+      "BIND": "Review partner selection",
+      "BINDING_PENDING": "Confirm a current partner and published rules before approval.",
+      "PREVIEW_HELP": "Open and review both Meta previews. A fresh preview is required before activation.",
+      "REVIEWED": "I reviewed the exact Facebook and Instagram previews.",
+      "BUDGET_CONFIRMED": "I approve the saved campaign budget and period.",
+      "RECONCILE_HELP": "Check the existing Meta objects before continuing. Enter missing IDs only when identified in Ads Manager. An uncertain image upload remains blocked without a confirmed hash.",
+      "FAILED_COMMAND": "Operation to reconcile",
+      "REMOTE": {
+        "campaign": "Existing campaign ID",
+        "adset": "Existing ad set ID",
+        "creative": "Existing creative ID",
+        "ad": "Existing ad ID"
+      },
+      "ACTIONS": {
+        "create": "Create or continue paused",
+        "preview": "Request Meta previews",
+        "activate": "Activate approved campaign",
+        "pause": "Pause campaign",
+        "reconcile": "Reconcile existing objects",
+        "validate": "Validate connection"
+      },
+      "FORMATS": {
+        "MOBILE_FEED_STANDARD": "Open Facebook Feed preview",
+        "INSTAGRAM_STANDARD": "Open Instagram Feed preview",
+        "FACEBOOK_STORY_MOBILE": "Open Facebook Story preview",
+        "INSTAGRAM_STORY": "Open Instagram Story preview"
+      },
+      "STATES": {
+        "pending": "Queued",
+        "running": "In progress",
+        "done": "Completed",
+        "failed": "Needs attention",
+        "unknown": "Reconciliation required",
+        "cancelled": "Cancelled"
+      }
     }
   }
 }

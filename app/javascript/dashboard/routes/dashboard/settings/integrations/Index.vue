@@ -11,6 +11,8 @@ import {
 } from 'dashboard/modules/command-bar/composables/usePageCommands';
 import { frontendURL } from 'dashboard/helper/URLHelper';
 import { picoSearch } from '@chatwoot/pico-search';
+import MetaIntegrationCard from '../../kPromotora/MetaIntegrationCard.vue';
+import { useKPromotoraAccess } from 'dashboard/composables/useKPromotoraAccess';
 import IntegrationItem from './IntegrationItem.vue';
 import SettingsLayout from '../SettingsLayout.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
@@ -37,6 +39,15 @@ onMounted(() => {
 });
 
 const { t } = useI18n();
+const { canReadNative } = useKPromotoraAccess();
+const showMeta = computed(
+  () =>
+    canReadNative('marketing:read') &&
+    (!searchQuery.value.trim() ||
+      t('K_PROMOTORA.META.TITLE')
+        .toLowerCase()
+        .includes(searchQuery.value.trim().toLowerCase()))
+);
 const router = useRouter();
 const { accountId } = useAccount();
 
@@ -77,7 +88,7 @@ usePageCommands(() =>
     <template #body>
       <div class="flex-grow flex-shrink overflow-auto">
         <span
-          v-if="!filteredIntegrationList.length && searchQuery"
+          v-if="!filteredIntegrationList.length && searchQuery && !showMeta"
           class="flex-1 flex items-center justify-center py-20 text-center text-body-main !text-base text-n-slate-11"
         >
           {{ $t('INTEGRATION_SETTINGS.NO_RESULTS') }}
@@ -86,6 +97,7 @@ usePageCommands(() =>
           v-else
           class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"
         >
+          <MetaIntegrationCard v-if="showMeta" />
           <IntegrationItem
             v-for="item in filteredIntegrationList"
             :id="item.id"

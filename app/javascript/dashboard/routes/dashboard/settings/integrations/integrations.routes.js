@@ -3,6 +3,7 @@ import { frontendURL } from '../../../../helper/URLHelper';
 import store from 'dashboard/store';
 import SettingsWrapper from '../SettingsWrapper.vue';
 import IntegrationHooks from './IntegrationHooks.vue';
+import MetaIntegration from '../../kPromotora/MetaIntegration.vue';
 import Index from './Index.vue';
 import Webhook from './Webhooks/Index.vue';
 import DashboardApps from './DashboardApps/Index.vue';
@@ -44,6 +45,12 @@ export default {
       component: SettingsWrapper,
       props: {},
       children: [
+        {
+          path: 'k-promotora-meta',
+          name: 'settings_integrations_k_promotora_meta',
+          component: MetaIntegration,
+          meta: { permissions: ['administrator'] },
+        },
         {
           path: '',
           name: 'settings_applications',

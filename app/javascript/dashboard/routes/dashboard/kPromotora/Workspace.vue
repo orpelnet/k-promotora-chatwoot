@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import api from 'dashboard/api/kPromotora';
 import Button from 'dashboard/components-next/button/Button.vue';
 import WorkspaceEditor from './WorkspaceEditor.vue';
+import MetaCampaign from './MetaCampaign.vue';
 import MarketingLaunches from './MarketingLaunches.vue';
 import MarketingDraft from './MarketingDraft.vue';
 import MarketingCreatives from './MarketingCreatives.vue';
@@ -338,6 +339,14 @@ onBeforeUnmount(() => {
         {{ detail.planning.strategy }}
       </p>
     </section>
+    <MetaCampaign
+      v-if="resource === 'marketing' && detail"
+      :detail="detail"
+      :busy="busy"
+      :dirty="marketingDirty"
+      @invalidate="command = null"
+      @review="prepare"
+    />
     <MarketingCreatives
       v-if="resource === 'marketing' && detail?.version > 0"
       :key="`creatives:${detail.id}:${detail.version}`"

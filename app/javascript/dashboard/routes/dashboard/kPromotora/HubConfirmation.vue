@@ -20,9 +20,11 @@ const commandId = ref(
     : sessionStorage.getItem(`kp-hub-command:${accountId}`)
 );
 const savedReturn = sessionStorage.getItem(`kp-command-return:${accountId}`);
-const returnRoute = ['k_promotora_imports', 'k_promotora_workspace'].includes(
-  savedReturn
-)
+const returnRoute = [
+  'k_promotora_imports',
+  'k_promotora_workspace',
+  'settings_integrations_k_promotora_meta',
+].includes(savedReturn)
   ? savedReturn
   : 'k_promotora_hub';
 const savedResource = sessionStorage.getItem(

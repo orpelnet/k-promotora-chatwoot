@@ -6,6 +6,7 @@ import api from 'dashboard/api/kPromotora';
 import Button from 'dashboard/components-next/button/Button.vue';
 import WorkspaceEditor from './WorkspaceEditor.vue';
 import MarketingDraft from './MarketingDraft.vue';
+import MarketingCreatives from './MarketingCreatives.vue';
 import { useKPromotoraAccess } from 'dashboard/composables/useKPromotoraAccess';
 import HubCommandSubmission from './HubCommandSubmission.vue';
 
@@ -20,6 +21,7 @@ const productChoices = computed(() =>
 );
 const state = ref(null);
 const detail = ref(null);
+const marketingDirty = ref(false);
 const command = ref(null);
 const query = ref('');
 const product = ref('');
@@ -314,6 +316,16 @@ onBeforeUnmount(() => {
       v-if="resource === 'marketing' && detail"
       :key="`${detail.id}:${detail.version}`"
       :detail="detail"
+      :disabled="busy || Boolean(command)"
+      @review="prepare"
+      @dirty="marketingDirty = $event"
+    />
+    <MarketingCreatives
+      v-if="resource === 'marketing' && detail?.version > 0"
+      :key="`creatives:${detail.id}:${detail.version}`"
+      :account-id="String(route.params.accountId)"
+      :detail="detail"
+      :dirty="marketingDirty"
       :disabled="busy || Boolean(command)"
       @review="prepare"
     />

@@ -149,7 +149,10 @@
         "signature_send": "Request signature delivery",
         "adapter_homologate": "Record individual adapter homologation",
         "signature_reconcile": "Reconcile uncertain signature delivery",
-        "marketing_save": "Save campaign draft"
+        "marketing_save": "Save campaign draft",
+        "marketing_approve": "Approve campaign package",
+        "marketing_asset_attach": "Attach reviewed creative",
+        "marketing_asset_select": "Select creative"
       },
       "OPERATORS": {
         "ageRange": "Age between",
@@ -363,9 +366,28 @@
         "paid": "Paid credit"
       },
       "SPEND": "Observed ad spend (BRL)",
-      "PENDING": "Approval, AI generation, media editing and publication are not yet available in this view.",
+      "PENDING": "AI generation, video, carousel and publication are not yet available in this view.",
       "EMPTY": "No campaign drafts in this scope.",
       "WORKSPACE_HELP": "Create and review campaign drafts. Changes require identity confirmation."
+    },
+    "CREATIVES": {
+      "TITLE": "Creatives and approval",
+      "HELP": "Review the final file, saved text and commercial source. Approval does not publish the campaign.",
+      "UNSAVED": "Save or discard draft changes before changing the creative or approving.",
+      "INVALID": "Use a valid PNG or JPEG up to 4.2 MB, between 600 and 4096 pixels per dimension, with a source reference and permission to use it.",
+      "PREVIEW": "Final creative preview",
+      "DOWNLOAD": "Download exact file",
+      "SELECT": "Review creative selection",
+      "FILE": "Upload final PNG or JPEG (up to 4.2 MB)",
+      "SOURCE": "File source or usage licence reference",
+      "RIGHTS": "I verified permission to use this file.",
+      "UPLOAD": "Review creative attachment",
+      "APPROVAL_PENDING": "Approval requires a final creative and a configured advertising connection.",
+      "APPROVED": "This saved package has a matching approval.",
+      "VISUAL": "I reviewed this exact final file and saved ad text.",
+      "COMMERCIAL": "I verified the commercial source, facts, disclosures and validity.",
+      "APPROVE": "Review package approval",
+      "ATTACH_FIRST": "Confirm the selected file attachment before reviewing package approval."
     }
   }
 }

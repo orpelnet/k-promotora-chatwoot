@@ -23,4 +23,21 @@ RSpec.describe KPromotora::WorkspaceClient do
     expect(client).to receive(:post).with('/v1/workspace/drafts', input)
     client.prepare(input)
   end
+
+  it 'validates media identity, checksum and type before returning the exact bytes' do
+    campaign = SecureRandom.uuid
+    asset = SecureRandom.uuid
+    bytes = 'synthetic raster'
+    data = { 'campaignId' => campaign, 'assetId' => asset, 'mime' => 'image/png',
+             'base64' => Base64.strict_encode64(bytes), 'checksum' => Digest::SHA256.hexdigest(bytes) }
+    allow(client).to receive(:perform).and_return(data)
+    expect(client.creative_media(campaign, asset)).to eq({ bytes: bytes, mime: 'image/png', checksum: data['checksum'] })
+    expect(client).to have_received(:perform).with("/v1/workspace/marketing/#{campaign}/media/#{asset}", Net::HTTP::Get,
+                                                   response_limit: 6.megabytes)
+    data['checksum'] = 'wrong'
+    expect { client.creative_media(campaign, asset) }.to raise_error(KPromotora::Client::Unavailable)
+    data['mime'] = 'image/svg+xml'
+    expect { client.creative_media(campaign, asset) }.to raise_error(KPromotora::Client::Unavailable)
+    expect { client.creative_media('../other', asset) }.to raise_error(KPromotora::Client::InvalidFilter)
+  end
 end

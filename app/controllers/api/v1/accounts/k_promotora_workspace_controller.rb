@@ -1,4 +1,6 @@
 class Api::V1::Accounts::KPromotoraWorkspaceController < Api::V1::Accounts::KPromotoraCommandsController
+  before_action :creative_headers, only: %i[creative_upload creative_library creative_media]
+
   def index
     render json: client.index(params[:resource], params[:id])
   end
@@ -11,7 +13,32 @@ class Api::V1::Accounts::KPromotoraWorkspaceController < Api::V1::Accounts::KPro
     render json: client.prepare(native_params)
   end
 
+  def creative_upload
+    raise KPromotora::Client::InvalidFilter if request.raw_post.bytesize > 6.megabytes
+
+    input = params.require(:native_input)
+    raise KPromotora::Client::InvalidFilter unless input.is_a?(ActionController::Parameters)
+
+    input = input.permit(:id, :version, :base64, :sourceReference, :rightsConfirmed).to_h
+    render json: client.creative_upload(params[:campaign_id], input)
+  end
+
+  def creative_library
+    render json: client.creative_library(params[:campaign_id], params[:after])
+  end
+
+  def creative_media
+    asset = client.creative_media(params[:campaign_id], params[:asset_id])
+    response.headers['X-Creative-Checksum'] = asset[:checksum]
+    send_data asset[:bytes], type: asset[:mime], disposition: 'inline'
+  end
+
   private
+
+  def creative_headers
+    response.headers['Cache-Control'] = 'no-store'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+  end
 
   def native_params
     input = params.require(:native_input)
@@ -22,6 +49,7 @@ class Api::V1::Accounts::KPromotoraWorkspaceController < Api::V1::Accounts::KPro
       input: [:version, :baseContentHash, :requestId, :confirm, :action, :revision, :paused, :minutes,
               :remoteId, :conversationId, :consentMessageId, :consentConfirmed, :adapter, :contractReference,
               :evidenceReference, :observedAt, :expiresAt,
+              :uploadId, :assetId, :checksum, :packageHash, :sourceReference, :rightsConfirmed, :visualReviewed, :commercialReviewed,
               { brief: [:product, :name, :region, :regionCode, :destination, :title, :copy, :daily, :total, :start, :end, :format,
                         :assetId, :currency,
                         { claims: [], disclaimers: [], source: [:active, :reference, :supplier, :observedAt, :expiresAt, { facts: [] }] }],

@@ -1,6 +1,24 @@
 /* global axios */
 
 export default {
+  creativeUpload(accountId, campaignId, input) {
+    return axios.post(
+      `/api/v1/accounts/${accountId}/k_promotora/workspace/marketing/${campaignId}/uploads`,
+      { native_input: input }
+    );
+  },
+  creativeLibrary(accountId, campaignId, after = null) {
+    return axios.get(
+      `/api/v1/accounts/${accountId}/k_promotora/workspace/marketing/${campaignId}/assets`,
+      { params: after ? { after } : {} }
+    );
+  },
+  creativeMedia(accountId, campaignId, assetId) {
+    return axios.get(
+      `/api/v1/accounts/${accountId}/k_promotora/workspace/marketing/${campaignId}/media/${assetId}`,
+      { responseType: 'blob' }
+    );
+  },
   workspace(accountId, resource, id = null) {
     return axios.get(
       `/api/v1/accounts/${accountId}/k_promotora/workspace/${resource}${id ? `/${id}` : ''}`

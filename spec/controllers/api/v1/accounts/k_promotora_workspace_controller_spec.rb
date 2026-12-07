@@ -53,6 +53,34 @@ RSpec.describe 'K Promotora native workspace API', type: :request do
     expect(client).to have_received(:prepare).with(input)
   end
 
+  it 'forwards only scoped creative staging data, preserving rights confirmation' do
+    allow(client).to receive(:creative_upload).and_return({ 'id' => SecureRandom.uuid, 'checksum' => 'a' * 64 })
+    id = SecureRandom.uuid
+    input = { 'id' => SecureRandom.uuid, 'version' => 2, 'base64' => Base64.strict_encode64('synthetic bytes'),
+              'sourceReference' => 'synthetic:license', 'rightsConfirmed' => true }
+    post "#{endpoint}/marketing/#{id}/uploads", params: { native_input: input.merge('project' => 'forged', 'approved' => true) },
+                                                headers: agent.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:success)
+    expect(client).to have_received(:creative_upload).with(id, input)
+    expect(response.headers['Cache-Control']).to include('no-store')
+    post "#{endpoint}/marketing/#{id}/uploads", params: { native_input: ['malformed'] }, headers: agent.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+  end
+
+  it 'streams validated raster bytes with no public caching and rejects outsiders' do
+    id = SecureRandom.uuid
+    asset = SecureRandom.uuid
+    allow(client).to receive(:creative_media).with(id, asset).and_return({ bytes: 'synthetic raster', mime: 'image/png', checksum: 'a' * 64 })
+    get "#{endpoint}/marketing/#{id}/media/#{asset}", headers: agent.create_new_auth_token
+    expect(response).to have_http_status(:success)
+    expect(response.body).to eq('synthetic raster')
+    expect(response.media_type).to eq('image/png')
+    expect(response.headers['Cache-Control']).to include('no-store')
+    expect(response.headers['X-Content-Type-Options']).to eq('nosniff')
+    get "#{endpoint}/marketing/#{id}/media/#{asset}"
+    expect(response).to have_http_status(:unauthorized)
+  end
+
   it 'filters the complete sensitive input from operational logs' do
     filtered = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters).filter(
       'native_input' => { 'query' => 'Synthetic customer', 'input' => { 'settings' => { 'PRESENCA_API_KEY' => 'synthetic-key' } } }

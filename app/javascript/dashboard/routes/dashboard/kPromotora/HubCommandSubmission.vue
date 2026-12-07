@@ -81,7 +81,9 @@ onBeforeUnmount(() => {
       {{ t('K_PROMOTORA.COMMAND.REVIEW') }}
     </h3>
     <p class="text-sm text-n-slate-11">
-      {{ t(`K_PROMOTORA.COMMAND.ACTIONS.${command.action.replace('.', '_')}`) }}
+      {{
+        t(`K_PROMOTORA.COMMAND.ACTIONS.${command.action.replaceAll('.', '_')}`)
+      }}
       · {{ command.target }}
     </p>
     <p class="text-sm text-n-slate-12">{{ command.reason }}</p>

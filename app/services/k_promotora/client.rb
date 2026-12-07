@@ -103,7 +103,7 @@ class KPromotora::Client
     request
   end
 
-  def perform(path, type, payload = nil, content_type: 'application/json')
+  def perform(path, type, payload = nil, content_type: 'application/json', response_limit: MAX_RESPONSE_BYTES)
     raise Forbidden unless self.class.enabled_for?(@account)
 
     request = build_request(path, type, payload, content_type)
@@ -114,7 +114,7 @@ class KPromotora::Client
 
         response.read_body do |chunk|
           body << chunk
-          raise Unavailable if body.bytesize > MAX_RESPONSE_BYTES
+          raise Unavailable if body.bytesize > response_limit
         end
       end
     end

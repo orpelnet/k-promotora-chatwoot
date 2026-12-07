@@ -40,6 +40,16 @@ RSpec.describe 'K Promotora native commands API', type: :request do
     expect(client).to have_received(:confirm).with(command: command)
   end
 
+  it 'preserves the immutable draft reference for native marketing confirmation' do
+    command['action'] = 'marketing.asset.attach'
+    command['target'] = SecureRandom.uuid
+    command['payload'] = { 'draftId' => command['id'] }
+    allow(client).to receive(:confirm).and_return({ 'authorizationUrl' => 'https://identity.example.test/authorize' })
+    post "#{endpoint}/hub-confirmations", params: { command: command }, headers: agent.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:success)
+    expect(client).to have_received(:confirm).with(command: command)
+  end
+
   it 'preserves false rule values, arrays and source instants through strong parameters' do
     rule = { 'id' => 'regular', 'name' => 'Regular', 'enabled' => true, 'stage' => 'eligibility', 'field' => 'person.pep',
              'operator' => 'eq', 'value' => false }

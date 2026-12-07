@@ -8,7 +8,7 @@ const props = defineProps({
   detail: { type: Object, required: true },
   disabled: { type: Boolean, default: false },
 });
-const emit = defineEmits(['review']);
+const emit = defineEmits(['review', 'dirty']);
 const { t } = useI18n();
 const { canChangeNative } = useKPromotoraAccess();
 const brief = reactive({});
@@ -44,6 +44,15 @@ watch(
   },
   { immediate: true }
 );
+const dirty = computed(
+  () =>
+    JSON.stringify(brief) !== JSON.stringify(props.detail.brief) ||
+    ['claims', 'disclaimers'].some(
+      key => multiline[key] !== (props.detail.brief[key] ?? []).join('\n')
+    ) ||
+    multiline.facts !== (props.detail.brief.source?.facts ?? []).join('\n')
+);
+watch(dirty, value => emit('dirty', value), { immediate: true });
 function localDate(value) {
   if (!value || !Number.isFinite(Date.parse(value))) return '';
   const date = new Date(value);

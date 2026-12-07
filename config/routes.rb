@@ -59,6 +59,9 @@ Rails.application.routes.draw do
           resource :k_promotora, only: [], controller: 'k_promotora' do
             get :capabilities
             get :overview
+            post 'workspace/marketing/:campaign_id/uploads', to: 'k_promotora_workspace#creative_upload'
+            get 'workspace/marketing/:campaign_id/assets', to: 'k_promotora_workspace#creative_library'
+            get 'workspace/marketing/:campaign_id/media/:asset_id', to: 'k_promotora_workspace#creative_media'
             post 'workspace/drafts', to: 'k_promotora_workspace#prepare'
             post 'workspace/search/:resource', to: 'k_promotora_workspace#search'
             get 'workspace/:resource', to: 'k_promotora_workspace#index'

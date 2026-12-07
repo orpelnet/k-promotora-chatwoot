@@ -368,7 +368,34 @@
       "SPEND": "Observed ad spend (BRL)",
       "PENDING": "AI generation, video, carousel and publication are not yet available in this view.",
       "EMPTY": "No campaign drafts in this scope.",
-      "WORKSPACE_HELP": "Create and review campaign drafts. Changes require identity confirmation."
+      "WORKSPACE_HELP": "Create and review campaign drafts. Changes require identity confirmation.",
+      "LAUNCHES": {
+        "TITLE": "Product launch planning",
+        "STRATEGY": "Proposed strategy",
+        "HELP": "AI prepares drafts for review. Publishing and spending require approval. Refresh to see progress.",
+        "OPEN": "Review draft",
+        "STATES": {
+          "blocked": "Pending setup",
+          "pending": "Queued",
+          "generating": "Preparing draft",
+          "review": "Ready for review",
+          "unknown": "Reconciliation required",
+          "failed": "Needs attention",
+          "inactive": "Inactive"
+        },
+        "ISSUES": {
+          "INACTIVE": "The product is inactive.",
+          "RULES": "Publish current product and partner rules and confirm commercial availability.",
+          "PRODUCT": "The Marketing adapter for this product is pending.",
+          "ACCOUNT": "Confirm a commercial partner account.",
+          "CONNECTION": "Configure the Marketing AI connection.",
+          "SOURCE": "Provide a current commercial source for this product.",
+          "LOCKED": "Resolve the existing campaign operation before preparing changes.",
+          "QUOTA": "The daily generation limit has been reached.",
+          "RECONCILE": "The previous generation has an uncertain result. Reconcile before trying again.",
+          "REVIEW": "Review the draft or generation details before continuing."
+        }
+      }
     },
     "CREATIVES": {
       "TITLE": "Creatives and approval",

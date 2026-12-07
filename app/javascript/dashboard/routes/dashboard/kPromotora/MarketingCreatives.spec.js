@@ -99,6 +99,27 @@ it('approves only the verified preview with the exact saved version and package 
   wrapper.unmount();
   expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:synthetic-preview');
 });
+it('blocks approval while an automatic launch has an unresolved revision', async () => {
+  const current = detail();
+  current.approval.launchReady = false;
+  const wrapper = render({ detail: current });
+  await flushPromises();
+  await vi.waitFor(() => expect(wrapper.find('img').exists()).toBe(true));
+  await wrapper.find('img').trigger('load');
+  await wrapper
+    .find('#creative-reason')
+    .setValue('Reviewed image, text and source');
+  await wrapper.find('[data-test=rights]').setValue(true);
+  await wrapper.find('[data-test=visual]').setValue(true);
+  await wrapper.find('[data-test=commercial]').setValue(true);
+  const button = wrapper
+    .findAll('button')
+    .find(item => item.text() === 'K_PROMOTORA.CREATIVES.APPROVE');
+  expect(button.attributes('disabled')).toBeDefined();
+  await click(wrapper, 'APPROVE');
+  expect(wrapper.emitted('review')).toBeUndefined();
+  wrapper.unmount();
+});
 it('refuses mismatched file bytes and unsaved draft changes', async () => {
   api.creativeMedia.mockResolvedValueOnce({
     data: new NodeBlob(['different bytes'], { type: 'image/png' }),

@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import api from 'dashboard/api/kPromotora';
 import Button from 'dashboard/components-next/button/Button.vue';
 import WorkspaceEditor from './WorkspaceEditor.vue';
+import MarketingLaunches from './MarketingLaunches.vue';
 import MarketingDraft from './MarketingDraft.vue';
 import MarketingCreatives from './MarketingCreatives.vue';
 import { useKPromotoraAccess } from 'dashboard/composables/useKPromotoraAccess';
@@ -211,6 +212,12 @@ onBeforeUnmount(() => {
     <p v-if="error" role="alert" class="text-sm text-n-ruby-11">
       {{ t(error) }}
     </p>
+    <MarketingLaunches
+      v-if="resource === 'marketing' && state?.enabled !== false"
+      :launches="state?.launches ?? []"
+      :busy="busy"
+      @open="open"
+    />
     <template v-if="state && resource !== 'operations'">
       <p v-if="state.enabled === false" class="text-sm text-n-slate-11">
         {{ t('K_PROMOTORA.WORKSPACE.DISABLED') }}
@@ -320,6 +327,17 @@ onBeforeUnmount(() => {
       @review="prepare"
       @dirty="marketingDirty = $event"
     />
+    <section
+      v-if="resource === 'marketing' && detail?.planning?.strategy"
+      class="rounded-xl border border-n-weak p-4"
+    >
+      <h2 class="text-base font-medium text-n-slate-12">
+        {{ t('K_PROMOTORA.MARKETING.LAUNCHES.STRATEGY') }}
+      </h2>
+      <p class="whitespace-pre-wrap break-words text-sm text-n-slate-11">
+        {{ detail.planning.strategy }}
+      </p>
+    </section>
     <MarketingCreatives
       v-if="resource === 'marketing' && detail?.version > 0"
       :key="`creatives:${detail.id}:${detail.version}`"

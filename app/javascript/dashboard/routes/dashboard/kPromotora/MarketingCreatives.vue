@@ -43,6 +43,7 @@ const canApprove = computed(
     writable.value &&
     canChangeNative('marketing:approve') &&
     !file.value &&
+    props.detail.approval?.launchReady !== false &&
     !props.detail.blockers?.length &&
     props.detail.approval?.packageHash &&
     preview.value &&

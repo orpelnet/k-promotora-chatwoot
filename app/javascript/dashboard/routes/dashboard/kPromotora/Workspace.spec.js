@@ -207,3 +207,49 @@ it('allows continuing a bounded search even when the current page has no matches
   });
   wrapper.unmount();
 });
+
+it('creates a local marketing draft and stages exact decimal strings for separate confirmation', async () => {
+  route.params.resource = 'marketing';
+  api.searchWorkspace.mockResolvedValue({
+    data: { enabled: true, campaigns: [] },
+  });
+  api.prepareWorkspace.mockResolvedValue({
+    data: {
+      command: {
+        id: 'draft',
+        action: 'marketing.save',
+        payload: { draftId: 'draft' },
+      },
+    },
+  });
+  const wrapper = mount(Workspace, { global });
+  await flushPromises();
+  await wrapper
+    .findAll('button')
+    .find(item => item.text() === 'K_PROMOTORA.MARKETING.NEW')
+    .trigger('click');
+  await wrapper.find('#marketing-name').setValue('Synthetic campaign');
+  await wrapper.find('#marketing-daily').setValue('10.01');
+  await wrapper.find('#marketing-total').setValue('30.03');
+  await wrapper
+    .find('#marketing-reason')
+    .setValue('Reviewed synthetic campaign draft');
+  await wrapper.findAll('form')[1].trigger('submit');
+  await flushPromises();
+  expect(api.prepareWorkspace).toHaveBeenCalledWith(
+    '1',
+    expect.objectContaining({
+      action: 'marketing.save',
+      input: expect.objectContaining({
+        version: 0,
+        brief: expect.objectContaining({ daily: '10.01', total: '30.03' }),
+      }),
+    })
+  );
+  expect(
+    wrapper
+      .findComponent({ name: 'HubCommandSubmission' })
+      .props('returnResource')
+  ).toBe('marketing');
+  wrapper.unmount();
+});

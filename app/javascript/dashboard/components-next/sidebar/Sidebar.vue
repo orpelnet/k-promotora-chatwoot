@@ -782,6 +782,7 @@ const menuItems = computed(() => {
       'operations:read',
       'proposals:read',
       'adapters:read',
+      'marketing:read',
     ].some(canUseNative)
       ? [
           {
@@ -807,7 +808,14 @@ const menuItems = computed(() => {
                     },
                   ]
                 : []),
-              ...['leads', 'recovery', 'operations', 'proposals', 'adapters']
+              ...[
+                'leads',
+                'recovery',
+                'operations',
+                'proposals',
+                'adapters',
+                'marketing',
+              ]
                 .filter(resource => canUseNative(`${resource}:read`))
                 .map(resource => ({
                   name: `K Promotora ${resource}`,

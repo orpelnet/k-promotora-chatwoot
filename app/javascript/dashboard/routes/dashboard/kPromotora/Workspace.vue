@@ -5,11 +5,19 @@ import { useI18n } from 'vue-i18n';
 import api from 'dashboard/api/kPromotora';
 import Button from 'dashboard/components-next/button/Button.vue';
 import WorkspaceEditor from './WorkspaceEditor.vue';
+import MarketingDraft from './MarketingDraft.vue';
+import { useKPromotoraAccess } from 'dashboard/composables/useKPromotoraAccess';
 import HubCommandSubmission from './HubCommandSubmission.vue';
 
 const route = useRoute();
+const { canChangeNative } = useKPromotoraAccess();
 const { t } = useI18n();
 const resource = computed(() => route.params.resource);
+const productChoices = computed(() =>
+  resource.value === 'marketing'
+    ? ['clt', 'inss', 'siape']
+    : ['clt', 'inss', 'siape', 'fgts']
+);
 const state = ref(null);
 const detail = ref(null);
 const command = ref(null);
@@ -23,6 +31,7 @@ const records = computed(
     state.value?.leads ??
     state.value?.cases ??
     state.value?.proposals ??
+    state.value?.campaigns ??
     state.value?.adapters ??
     []
 );
@@ -41,11 +50,18 @@ async function load(after = null) {
   command.value = null;
   state.value = null;
   try {
-    const { data } = ['leads', 'proposals'].includes(resource.value)
+    const { data } = ['leads', 'proposals', 'marketing'].includes(
+      resource.value
+    )
       ? await api.searchWorkspace(route.params.accountId, resource.value, {
           ...(after ? { after } : {}),
-          ...(resource.value === 'leads'
-            ? { query: query.value }
+          ...(resource.value !== 'proposals'
+            ? {
+                query: query.value,
+                ...(resource.value === 'marketing'
+                  ? { product: product.value }
+                  : {}),
+              }
             : { status: query.value, product: product.value }),
         })
       : await api.workspace(route.params.accountId, resource.value);
@@ -96,6 +112,21 @@ async function prepare(input) {
     if (version === requestVersion) busy.value = false;
   }
 }
+function newMarketingDraft() {
+  detail.value = {
+    id: crypto.randomUUID(),
+    version: 0,
+    editable: true,
+    brief: {
+      product: 'clt',
+      name: '',
+      format: 'FEED',
+      source: { active: false, facts: [] },
+      claims: [],
+      disclaimers: [],
+    },
+  };
+}
 watch(
   [() => route.params.accountId, resource],
   () => {
@@ -124,16 +155,24 @@ onBeforeUnmount(() => {
         @click="load()"
       />
     </div>
-    <p class="text-sm text-n-slate-11">{{ t('K_PROMOTORA.WORKSPACE.HELP') }}</p>
+    <p class="text-sm text-n-slate-11">
+      {{
+        t(
+          resource === 'marketing'
+            ? 'K_PROMOTORA.MARKETING.WORKSPACE_HELP'
+            : 'K_PROMOTORA.WORKSPACE.HELP'
+        )
+      }}
+    </p>
     <form
-      v-if="['leads', 'proposals'].includes(resource)"
+      v-if="['leads', 'proposals', 'marketing'].includes(resource)"
       class="flex flex-wrap items-end gap-3"
       @submit.prevent="load()"
     >
       <div class="flex flex-col gap-1">
         <label for="native-search" class="text-sm text-n-slate-12">{{
           t(
-            resource === 'leads'
+            resource !== 'proposals'
               ? 'K_PROMOTORA.WORKSPACE.SEARCH'
               : 'K_PROMOTORA.WORKSPACE.STATUS_FILTER'
           )
@@ -148,17 +187,13 @@ onBeforeUnmount(() => {
         />
       </div>
       <select
-        v-if="resource === 'proposals'"
+        v-if="['proposals', 'marketing'].includes(resource)"
         v-model="product"
         :aria-label="t('K_PROMOTORA.PRODUCT')"
         :disabled="busy"
       >
         <option value="">{{ t('K_PROMOTORA.WORKSPACE.ALL_PRODUCTS') }}</option>
-        <option
-          v-for="value in ['clt', 'inss', 'siape', 'fgts']"
-          :key="value"
-          :value="value"
-        >
+        <option v-for="value in productChoices" :key="value" :value="value">
           {{ value.toUpperCase() }}
         </option>
       </select>
@@ -183,7 +218,9 @@ onBeforeUnmount(() => {
           t(
             state.next
               ? 'K_PROMOTORA.WORKSPACE.MORE_SEARCH'
-              : 'K_PROMOTORA.EMPTY'
+              : resource === 'marketing'
+                ? 'K_PROMOTORA.MARKETING.EMPTY'
+                : 'K_PROMOTORA.EMPTY'
           )
         }}
       </p>
@@ -263,8 +300,25 @@ onBeforeUnmount(() => {
         </li>
       </ul>
     </template>
+    <Button
+      v-if="
+        resource === 'marketing' &&
+        state?.enabled &&
+        canChangeNative('marketing:edit')
+      "
+      :disabled="busy || Boolean(command)"
+      :label="t('K_PROMOTORA.MARKETING.NEW')"
+      @click="newMarketingDraft"
+    />
+    <MarketingDraft
+      v-if="resource === 'marketing' && detail"
+      :key="`${detail.id}:${detail.version}`"
+      :detail="detail"
+      :disabled="busy || Boolean(command)"
+      @review="prepare"
+    />
     <WorkspaceEditor
-      v-if="detail"
+      v-if="detail && resource !== 'marketing'"
       :key="`${resource}:${detail.id ?? detail.revision}`"
       :resource="resource"
       :detail="detail"

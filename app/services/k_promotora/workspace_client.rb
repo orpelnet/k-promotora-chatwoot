@@ -1,5 +1,5 @@
 class KPromotora::WorkspaceClient < KPromotora::Client
-  RESOURCES = %w[leads recovery operations proposals adapters].freeze
+  RESOURCES = %w[leads recovery operations proposals adapters marketing].freeze
 
   def index(resource, id = nil)
     raise InvalidFilter unless RESOURCES.include?(resource)
@@ -9,7 +9,7 @@ class KPromotora::WorkspaceClient < KPromotora::Client
   end
 
   def search(resource, input)
-    raise InvalidFilter unless %w[leads proposals].include?(resource)
+    raise InvalidFilter unless %w[leads proposals marketing].include?(resource)
 
     post("/v1/workspace/search/#{resource}", input)
   end

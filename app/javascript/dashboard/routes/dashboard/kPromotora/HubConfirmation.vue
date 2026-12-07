@@ -34,6 +34,7 @@ const returnResource = [
   'operations',
   'proposals',
   'adapters',
+  'marketing',
 ].includes(savedResource)
   ? savedResource
   : 'leads';

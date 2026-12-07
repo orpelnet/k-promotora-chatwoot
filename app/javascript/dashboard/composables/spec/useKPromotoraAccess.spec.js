@@ -48,9 +48,12 @@ describe('K Promotora navigation access', () => {
           'leads:read',
           'leads:edit',
           'proposal:send',
+          'marketing:read',
+          'marketing:edit',
         ],
         csvEnabled: true,
         operationsEnabled: true,
+        marketingEnabled: true,
         readOnly: true,
       },
     });
@@ -63,6 +66,8 @@ describe('K Promotora navigation access', () => {
     expect(first.vm.canUseNative('leads:read')).toBe(true);
     expect(first.vm.canChangeNative('leads:edit')).toBe(false);
     expect(first.vm.canChangeNative('proposal:send')).toBe(false);
+    expect(first.vm.canUseNative('marketing:read')).toBe(true);
+    expect(first.vm.canChangeNative('marketing:edit')).toBe(false);
     api.capabilities.mockResolvedValueOnce({
       data: {
         capabilities: [
@@ -70,9 +75,12 @@ describe('K Promotora navigation access', () => {
           'imports:confirm',
           'leads:edit',
           'proposal:send',
+          'marketing:read',
+          'marketing:edit',
         ],
         signatureSendingEnabled: true,
         operationsEnabled: true,
+        marketingEnabled: true,
         csvEnabled: true,
         readOnly: false,
       },
@@ -83,6 +91,17 @@ describe('K Promotora navigation access', () => {
     expect(first.vm.canChangeNative('leads:edit')).toBe(true);
     expect(first.vm.canChangeNative('proposal:send')).toBe(true);
     expect(first.vm.canUploadImports).toBe(false);
+    api.capabilities.mockResolvedValueOnce({
+      data: {
+        capabilities: ['marketing:read', 'marketing:edit'],
+        operationsEnabled: true,
+        readOnly: false,
+      },
+    });
+    identity.account.value = '5';
+    await flushPromises();
+    expect(first.vm.canUseNative('marketing:read')).toBe(false);
+    expect(first.vm.canChangeNative('marketing:edit')).toBe(false);
     identity.user.value = null;
     await flushPromises();
     expect(first.vm.canReadOverview).toBe(false);

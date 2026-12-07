@@ -42,6 +42,17 @@ RSpec.describe 'K Promotora native workspace API', type: :request do
     expect(client).to have_received(:prepare).with(input)
   end
 
+  it 'preserves marketing budget strings and false source attestations while discarding approval and remote IDs' do
+    allow(client).to receive(:prepare).and_return({ 'command' => { 'id' => SecureRandom.uuid } })
+    input = { 'id' => SecureRandom.uuid, 'action' => 'marketing.save', 'target' => SecureRandom.uuid, 'reason' => 'Reviewed synthetic marketing',
+              'input' => { 'version' => 0, 'brief' => { 'product' => 'clt', 'daily' => '10.01', 'total' => '30.03',
+                                                        'source' => { 'active' => false, 'facts' => ['Synthetic fact'] } } } }
+    payload = input.deep_merge('input' => { 'brief' => { 'approved_by' => 'forged', 'remote' => { 'campaign' => '123' } } })
+    post "#{endpoint}/drafts", params: { native_input: payload }, headers: agent.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:success)
+    expect(client).to have_received(:prepare).with(input)
+  end
+
   it 'filters the complete sensitive input from operational logs' do
     filtered = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters).filter(
       'native_input' => { 'query' => 'Synthetic customer', 'input' => { 'settings' => { 'PRESENCA_API_KEY' => 'synthetic-key' } } }

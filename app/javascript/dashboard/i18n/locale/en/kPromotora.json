@@ -148,7 +148,8 @@
         "crm_reconcile": "Request CRM reconciliation",
         "signature_send": "Request signature delivery",
         "adapter_homologate": "Record individual adapter homologation",
-        "signature_reconcile": "Reconcile uncertain signature delivery"
+        "signature_reconcile": "Reconcile uncertain signature delivery",
+        "marketing_save": "Save campaign draft"
       },
       "OPERATORS": {
         "ageRange": "Age between",
@@ -249,7 +250,8 @@
         "recovery": "Data recovery",
         "operations": "Operational management",
         "proposals": "Proposals",
-        "adapters": "Integration adapters"
+        "adapters": "Integration adapters",
+        "marketing": "Marketing campaigns"
       },
       "REVIEW": "Review record",
       "HELP": "Changes require an explicit grant and fresh identity confirmation. Saving data does not create a proposal or start workers.",
@@ -317,6 +319,53 @@
       "VERIFIED_MESSAGE_ID": "Verified outgoing message ID",
       "RECONCILE_MESSAGE": "Verify delivery by reading the remote message",
       "SIGNATURE_DELIVERY": "Signature delivery"
+    },
+    "MARKETING": {
+      "NEW": "New campaign draft",
+      "DRAFT": "Campaign draft",
+      "HELP": "Prepare campaign drafts and review attributed results. Editing clears previous approval.",
+      "FORMAT": "Placement",
+      "FEED": "Feed",
+      "STORIES": "Stories ad",
+      "COPY": "Ad text",
+      "REVIEW": "Review draft changes",
+      "DATE_HINT": "Date and time with time zone",
+      "SOURCE_ACTIVE": "I verified that the commercial source is active",
+      "FIELDS": {
+        "name": "Campaign name",
+        "title": "Ad title",
+        "region": "Region",
+        "regionCode": "Confirmed Meta region code",
+        "destination": "WhatsApp destination",
+        "daily": "Daily budget (BRL)",
+        "total": "Total budget limit (BRL)",
+        "start": "Starts at",
+        "end": "Ends at"
+      },
+      "SOURCE": {
+        "reference": "Commercial source reference",
+        "supplier": "Source supplier",
+        "observedAt": "Source observed at",
+        "expiresAt": "Source expires at"
+      },
+      "LINES": {
+        "claims": "Claims — one per line",
+        "disclaimers": "Required disclosures — one per line",
+        "facts": "Verified commercial facts — one per line"
+      },
+      "REPORT": "Attributed results — last 30 days",
+      "NO_METRICS": "Ad metrics have not been observed for this period.",
+      "COUNTS": {
+        "conversations": "Conversations",
+        "started": "Started journeys",
+        "qualified": "Qualified",
+        "submitted": "Proposals",
+        "paid": "Paid credit"
+      },
+      "SPEND": "Observed ad spend (BRL)",
+      "PENDING": "Approval, AI generation, media editing and publication are not yet available in this view.",
+      "EMPTY": "No campaign drafts in this scope.",
+      "WORKSPACE_HELP": "Create and review campaign drafts. Changes require identity confirmation."
     }
   }
 }

@@ -22,7 +22,10 @@ class Api::V1::Accounts::KPromotoraWorkspaceController < Api::V1::Accounts::KPro
       input: [:version, :baseContentHash, :requestId, :confirm, :action, :revision, :paused, :minutes,
               :remoteId, :conversationId, :consentMessageId, :consentConfirmed, :adapter, :contractReference,
               :evidenceReference, :observedAt, :expiresAt,
-              { settings: {}, fields: [:nome, :telefone, :matricula, :email,
+              { brief: [:product, :name, :region, :regionCode, :destination, :title, :copy, :daily, :total, :start, :end, :format,
+                        :assetId, :currency,
+                        { claims: [], disclaimers: [], source: [:active, :reference, :supplier, :observedAt, :expiresAt, { facts: [] }] }],
+                settings: {}, fields: [:nome, :telefone, :matricula, :email,
                                        { endereco: [:cep, :rua, :numero, :complemento, :bairro, :cidade, :estado],
                                          dadosBancarios: %i[codigoBanco agencia conta digitoConta formaCredito chavePix tipoChavePixId] }] }]
     ).to_h

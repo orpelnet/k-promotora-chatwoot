@@ -59,6 +59,10 @@ Rails.application.routes.draw do
           resource :k_promotora, only: [], controller: 'k_promotora' do
             get :capabilities
             get :overview
+            post 'workspace/drafts', to: 'k_promotora_workspace#prepare'
+            post 'workspace/search/:resource', to: 'k_promotora_workspace#search'
+            get 'workspace/:resource', to: 'k_promotora_workspace#index'
+            get 'workspace/:resource/:id', to: 'k_promotora_workspace#index'
             get 'imports', to: 'k_promotora_imports#index'
             post 'imports', to: 'k_promotora_imports#create'
             get 'imports/:id', to: 'k_promotora_imports#show'

@@ -1,6 +1,23 @@
 /* global axios */
 
 export default {
+  workspace(accountId, resource, id = null) {
+    return axios.get(
+      `/api/v1/accounts/${accountId}/k_promotora/workspace/${resource}${id ? `/${id}` : ''}`
+    );
+  },
+  searchWorkspace(accountId, resource, input) {
+    return axios.post(
+      `/api/v1/accounts/${accountId}/k_promotora/workspace/search/${resource}`,
+      { native_input: input }
+    );
+  },
+  prepareWorkspace(accountId, input) {
+    return axios.post(
+      `/api/v1/accounts/${accountId}/k_promotora/workspace/drafts`,
+      { native_input: input }
+    );
+  },
   imports(accountId) {
     return axios.get(`/api/v1/accounts/${accountId}/k_promotora/imports`);
   },

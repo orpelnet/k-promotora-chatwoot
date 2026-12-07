@@ -45,8 +45,12 @@ describe('K Promotora navigation access', () => {
           'imports:read',
           'imports:upload',
           'imports:confirm',
+          'leads:read',
+          'leads:edit',
+          'proposal:send',
         ],
         csvEnabled: true,
+        operationsEnabled: true,
         readOnly: true,
       },
     });
@@ -56,9 +60,19 @@ describe('K Promotora navigation access', () => {
     expect(first.vm.canReadImports).toBe(true);
     expect(first.vm.canUploadImports).toBe(true);
     expect(first.vm.canConfirmImports).toBe(false);
+    expect(first.vm.canUseNative('leads:read')).toBe(true);
+    expect(first.vm.canChangeNative('leads:edit')).toBe(false);
+    expect(first.vm.canChangeNative('proposal:send')).toBe(false);
     api.capabilities.mockResolvedValueOnce({
       data: {
-        capabilities: ['imports:read', 'imports:confirm'],
+        capabilities: [
+          'imports:read',
+          'imports:confirm',
+          'leads:edit',
+          'proposal:send',
+        ],
+        signatureSendingEnabled: true,
+        operationsEnabled: true,
         csvEnabled: true,
         readOnly: false,
       },
@@ -66,10 +80,13 @@ describe('K Promotora navigation access', () => {
     identity.account.value = '4';
     await flushPromises();
     expect(first.vm.canConfirmImports).toBe(true);
+    expect(first.vm.canChangeNative('leads:edit')).toBe(true);
+    expect(first.vm.canChangeNative('proposal:send')).toBe(true);
     expect(first.vm.canUploadImports).toBe(false);
     identity.user.value = null;
     await flushPromises();
     expect(first.vm.canReadOverview).toBe(false);
+    expect(first.vm.canChangeNative('leads:edit')).toBe(false);
     expect(first.vm.canReadImports).toBe(false);
     expect(first.vm.canConfirmImports).toBe(false);
     first.unmount();

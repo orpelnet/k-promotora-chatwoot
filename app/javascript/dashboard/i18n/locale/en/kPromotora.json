@@ -120,7 +120,8 @@
         "succeeded": "Change applied.",
         "rejected": "Change rejected.",
         "unknown": "Submission result is not yet confirmed. Refresh its status before trying again.",
-        "checking": "Validating confirmation…"
+        "checking": "Validating confirmation…",
+        "accepted": "Request accepted. Execution and delivery are still pending; check the operational record."
       },
       "ACTIONS": {
         "partner_create": "Create partner",
@@ -138,7 +139,16 @@
         "rules_publish": "Publish eligibility restrictions",
         "route_publish": "Publish routing order",
         "imports_confirm": "Confirm operational CSV batch",
-        "imports_policy": "Publish intake policy"
+        "imports_policy": "Publish intake policy",
+        "leads_save": "Save imported lead correction",
+        "recovery_save": "Save recovery details",
+        "recovery_submit": "Request offer submission",
+        "operations_command": "Request operational command",
+        "operations_pause": "Change manual provider pause",
+        "crm_reconcile": "Request CRM reconciliation",
+        "signature_send": "Request signature delivery",
+        "adapter_homologate": "Record individual adapter homologation",
+        "signature_reconcile": "Reconcile uncertain signature delivery"
       },
       "OPERATORS": {
         "ageRange": "Age between",
@@ -232,6 +242,81 @@
         "confirmed": "Imported",
         "expired": "Preview expired"
       }
+    },
+    "WORKSPACE": {
+      "TITLES": {
+        "leads": "Leads",
+        "recovery": "Data recovery",
+        "operations": "Operational management",
+        "proposals": "Proposals",
+        "adapters": "Integration adapters"
+      },
+      "REVIEW": "Review record",
+      "HELP": "Changes require an explicit grant and fresh identity confirmation. Saving data does not create a proposal or start workers.",
+      "REVIEW_HELP": "Review these values before confirming your identity. Do not include customer data in the reason. Queued requests still require execution and validation.",
+      "SOURCE_CHANGED": "The source has changed. Review the current data and offer before requesting submission.",
+      "REVIEW_SAVE": "Review data changes",
+      "REQUEST_SUBMIT": "Request submission of the reviewed offer",
+      "ACTION": "Action",
+      "TARGET": "Service group",
+      "SALES": "WhatsApp journeys",
+      "ACTIONS": {
+        "start": "Start",
+        "restart": "Restart",
+        "stop": "Stop",
+        "clean": "Clean eligible queues",
+        "configure": "Update configuration"
+      },
+      "REVIEW_OPERATION": "Review operational command",
+      "PAUSE_MINUTES": "Pause duration (minutes)",
+      "PAUSE": "Pause provider calls",
+      "RESUME": "Remove manual pause",
+      "REMOTE_ID": "Verified remote CRM object ID",
+      "RECONCILE": "Request CRM reconciliation",
+      "CONSENT_MESSAGE": "Incoming message ID containing the customer’s consent to receive the signature access",
+      "CONSENT_CONFIRMED": "I verified that this customer explicitly requested the signature access in that message.",
+      "SEND_SIGNATURE": "Review signature delivery",
+      "CHANGED": "The data, authority or operational state has changed. Refresh and review again.",
+      "SEARCH": "Search",
+      "STATUS_FILTER": "Status or operation ID",
+      "ALL_PRODUCTS": "All products",
+      "DISABLED": "This capability has not been configured.",
+      "MORE_SEARCH": "No matches in this source page. Continue to search the remaining records.",
+      "RECORD": "Record / proposal",
+      "OPEN": "Open details",
+      "FRESH": "Operational snapshot is recent.",
+      "STALE": "Operational snapshot is unavailable or outdated. Commands are blocked.",
+      "FIELDS": {
+        "nome": "Name",
+        "telefone": "Phone",
+        "matricula": "Registration",
+        "email": "Email",
+        "endereco_cep": "Postal code",
+        "endereco_rua": "Street",
+        "endereco_numero": "Number",
+        "endereco_complemento": "Address details",
+        "endereco_bairro": "District",
+        "endereco_cidade": "City",
+        "endereco_estado": "State",
+        "dadosBancarios_codigoBanco": "Bank code",
+        "dadosBancarios_agencia": "Branch",
+        "dadosBancarios_conta": "Account",
+        "dadosBancarios_digitoConta": "Check digit",
+        "dadosBancarios_formaCredito": "Payment mode",
+        "dadosBancarios_chavePix": "Pix key",
+        "dadosBancarios_tipoChavePixId": "Pix key type"
+      },
+      "HOMOLOGATION_HELP": "Record the actual contract and test evidence for this account. Registration alone never starts an integration. Validity is limited to 90 days.",
+      "CONTRACT_REFERENCE": "Contract reference (no credentials)",
+      "EVIDENCE_REFERENCE": "Homologation test evidence reference",
+      "OBSERVED_AT": "Evidence observed at",
+      "EXPIRES_AT": "Evidence expires at",
+      "HOMOLOGATE": "Review individual homologation",
+      "UNKNOWN_MESSAGE": "Uncertain signature request",
+      "SELECT_REQUEST": "Select a request",
+      "VERIFIED_MESSAGE_ID": "Verified outgoing message ID",
+      "RECONCILE_MESSAGE": "Verify delivery by reading the remote message",
+      "SIGNATURE_DELIVERY": "Signature delivery"
     }
   }
 }

@@ -8,6 +8,7 @@ const props = defineProps({
   accountId: { type: String, required: true },
   command: { type: Object, required: true },
   returnRoute: { type: String, default: 'k_promotora_hub' },
+  returnResource: { type: String, default: '' },
 });
 const { t } = useI18n();
 const loading = ref(false);
@@ -24,6 +25,7 @@ const details = computed(() =>
         'credentialRef',
         'reviewDigest',
         'baseBatchId',
+        'draftId',
       ].includes(key)
   )
 );
@@ -48,6 +50,10 @@ async function submit() {
     sessionStorage.setItem(
       `kp-command-return:${props.accountId}`,
       props.returnRoute
+    );
+    sessionStorage.setItem(
+      `kp-command-resource:${props.accountId}`,
+      props.returnResource
     );
     window.location.assign(data.authorizationUrl);
   } catch (failure) {

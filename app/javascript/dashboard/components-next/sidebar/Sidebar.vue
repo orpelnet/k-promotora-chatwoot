@@ -71,6 +71,7 @@ const isMobile = computed(() => windowWidth.value < 768);
 const accountId = useMapGetter('getCurrentAccountId');
 const currentUserId = useMapGetter('getCurrentUserID');
 const {
+  canUseNative,
   canReadOverview: canReadKPromotora,
   canReadHub: canReadKPromotoraHub,
   canReadImports: canReadKPromotoraImports,
@@ -774,7 +775,14 @@ const menuItems = computed(() => {
     },
     ...(canReadKPromotora.value ||
     canReadKPromotoraHub.value ||
-    canReadKPromotoraImports.value
+    canReadKPromotoraImports.value ||
+    [
+      'leads:read',
+      'recovery:read',
+      'operations:read',
+      'proposals:read',
+      'adapters:read',
+    ].some(canUseNative)
       ? [
           {
             name: 'K Promotora',
@@ -799,6 +807,13 @@ const menuItems = computed(() => {
                     },
                   ]
                 : []),
+              ...['leads', 'recovery', 'operations', 'proposals', 'adapters']
+                .filter(resource => canUseNative(`${resource}:read`))
+                .map(resource => ({
+                  name: `K Promotora ${resource}`,
+                  label: t(`K_PROMOTORA.WORKSPACE.TITLES.${resource}`),
+                  to: accountScopedRoute('k_promotora_workspace', { resource }),
+                })),
               ...(canReadKPromotoraHub.value
                 ? [
                     {

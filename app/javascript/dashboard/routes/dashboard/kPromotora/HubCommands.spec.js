@@ -129,6 +129,33 @@ describe('native Hub command workflow', () => {
     wrapper.unmount();
   });
 
+  it('shows downstream acceptance separately and returns to the reviewed workspace resource', async () => {
+    routing.query = { commandId: command.id };
+    sessionStorage.setItem('kp-command-return:1', 'k_promotora_workspace');
+    sessionStorage.setItem('kp-command-resource:1', 'proposals');
+    api.hubCommandStatus.mockResolvedValue({
+      data: { id: command.id, status: 'succeeded', result: { accepted: true } },
+    });
+    const wrapper = mount(HubConfirmation, {
+      global: {
+        stubs: {
+          Button,
+          RouterLink: { name: 'RouterLink', props: ['to'], template: '<a />' },
+        },
+      },
+    });
+    await flushPromises();
+    expect(wrapper.find('[role="status"]').text()).toBe(
+      'K_PROMOTORA.COMMAND.STATUS.accepted'
+    );
+    expect(wrapper.findComponent({ name: 'RouterLink' }).props('to')).toEqual({
+      name: 'k_promotora_workspace',
+      params: { accountId: '1', resource: 'proposals' },
+    });
+    wrapper.unmount();
+    sessionStorage.clear();
+  });
+
   it('preserves a protected credential reference when editing account metadata', async () => {
     const wrapper = mount(HubCatalogEditor, {
       props: {

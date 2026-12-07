@@ -20,8 +20,23 @@ const commandId = ref(
     : sessionStorage.getItem(`kp-hub-command:${accountId}`)
 );
 const savedReturn = sessionStorage.getItem(`kp-command-return:${accountId}`);
-const returnRoute =
-  savedReturn === 'k_promotora_imports' ? savedReturn : 'k_promotora_hub';
+const returnRoute = ['k_promotora_imports', 'k_promotora_workspace'].includes(
+  savedReturn
+)
+  ? savedReturn
+  : 'k_promotora_hub';
+const savedResource = sessionStorage.getItem(
+  `kp-command-resource:${accountId}`
+);
+const returnResource = [
+  'leads',
+  'recovery',
+  'operations',
+  'proposals',
+  'adapters',
+].includes(savedResource)
+  ? savedResource
+  : 'leads';
 const state = ref('checking');
 const error = ref('');
 const POLL_INTERVAL_MS = 1500;
@@ -32,7 +47,10 @@ let timer;
 
 function receive(data, nextPoll) {
   commandId.value = data.id;
-  state.value = data.status;
+  state.value =
+    data.status === 'succeeded' && data.result?.accepted
+      ? 'accepted'
+      : data.status;
   if (data.status === 'pending' && polls < MAX_POLLS) {
     polls += 1;
     timer = setTimeout(nextPoll, POLL_INTERVAL_MS);
@@ -124,7 +142,15 @@ onBeforeUnmount(stop);
       @click="checkStatus"
     />
     <router-link
-      :to="{ name: returnRoute, params: { accountId } }"
+      :to="{
+        name: returnRoute,
+        params: {
+          accountId,
+          ...(returnRoute === 'k_promotora_workspace'
+            ? { resource: returnResource }
+            : {}),
+        },
+      }"
       class="text-sm text-n-blue-11"
     >
       {{ t('K_PROMOTORA.COMMAND.BACK') }}

@@ -6,6 +6,8 @@ import api from 'dashboard/api/kPromotora';
 const capabilities = ref([]);
 const readOnly = ref(true);
 const csvEnabled = ref(false);
+const operationsEnabled = ref(false);
+const signatureSendingEnabled = ref(false);
 let loadedIdentity = '';
 let requestVersion = 0;
 
@@ -24,12 +26,16 @@ export function useKPromotoraAccess() {
       capabilities.value = [];
       readOnly.value = true;
       csvEnabled.value = false;
+      operationsEnabled.value = false;
+      signatureSendingEnabled.value = false;
       if (!account || !user) return;
       try {
         const { data } = await api.capabilities(account);
         if (version === requestVersion) {
           capabilities.value = data.capabilities;
           csvEnabled.value = data.csvEnabled === true;
+          operationsEnabled.value = data.operationsEnabled === true;
+          signatureSendingEnabled.value = data.signatureSendingEnabled === true;
           readOnly.value = data.readOnly !== false;
         }
       } catch {
@@ -40,6 +46,13 @@ export function useKPromotoraAccess() {
   );
 
   return {
+    canUseNative: capability =>
+      operationsEnabled.value && capabilities.value.includes(capability),
+    canChangeNative: capability =>
+      (capability !== 'proposal:send' || signatureSendingEnabled.value) &&
+      operationsEnabled.value &&
+      !readOnly.value &&
+      capabilities.value.includes(capability),
     canReadImports: computed(
       () => csvEnabled.value && capabilities.value.includes('imports:read')
     ),

@@ -1,6 +1,61 @@
 /* global axios */
 
 export default {
+  contentUpload(account, native_input) {
+    return axios.post(
+      `/api/v1/accounts/${account}/k_promotora/content/uploads`,
+      { native_input },
+      { timeout: 65000 }
+    );
+  },
+  contentMedia(account, id) {
+    return axios.get(
+      `/api/v1/accounts/${account}/k_promotora/content/media/${id}`,
+      { responseType: 'blob' }
+    );
+  },
+  messages(account) {
+    return axios.get(`/api/v1/accounts/${account}/k_promotora/messages`);
+  },
+  messageOptions(account, params = {}) {
+    return axios.get(
+      `/api/v1/accounts/${account}/k_promotora/messages/options`,
+      { params }
+    );
+  },
+  saveMessagePlan(account, message_plan) {
+    return axios.post(`/api/v1/accounts/${account}/k_promotora/messages`, {
+      message_plan,
+    });
+  },
+  applyMessageDecision(account, id, command_id, decision) {
+    return axios.post(
+      `/api/v1/accounts/${account}/k_promotora/messages/${id}/apply`,
+      { command_id, decision }
+    );
+  },
+  pauseMessagePlan(account, id) {
+    return axios.post(
+      `/api/v1/accounts/${account}/k_promotora/messages/${id}/pause`
+    );
+  },
+  createMessageConsent(account, consent) {
+    return axios.post(
+      `/api/v1/accounts/${account}/k_promotora/messages/consents`,
+      { consent }
+    );
+  },
+  authorizeMessageConsent(account, id, command_id) {
+    return axios.post(
+      `/api/v1/accounts/${account}/k_promotora/messages/consents/${id}/authorize`,
+      { command_id }
+    );
+  },
+  revokeMessageConsent(account, id) {
+    return axios.post(
+      `/api/v1/accounts/${account}/k_promotora/messages/consents/${id}/revoke`
+    );
+  },
   creativeUpload(accountId, campaignId, input) {
     return axios.post(
       `/api/v1/accounts/${accountId}/k_promotora/workspace/marketing/${campaignId}/uploads`,

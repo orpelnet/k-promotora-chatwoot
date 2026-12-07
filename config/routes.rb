@@ -59,6 +59,16 @@ Rails.application.routes.draw do
           resource :k_promotora, only: [], controller: 'k_promotora' do
             get :capabilities
             get :overview
+            post 'content/uploads', to: 'k_promotora_content#upload'
+            get 'content/media/:id', to: 'k_promotora_content#media'
+            get 'messages', to: 'k_promotora_messages#index'
+            get 'messages/options', to: 'k_promotora_messages#options'
+            post 'messages', to: 'k_promotora_messages#save'
+            post 'messages/consents', to: 'k_promotora_messages#consent'
+            post 'messages/consents/:id/authorize', to: 'k_promotora_messages#authorize_consent'
+            post 'messages/consents/:id/revoke', to: 'k_promotora_messages#revoke'
+            post 'messages/:id/apply', to: 'k_promotora_messages#apply'
+            post 'messages/:id/pause', to: 'k_promotora_messages#pause'
             post 'workspace/marketing/:campaign_id/uploads', to: 'k_promotora_workspace#creative_upload'
             get 'workspace/marketing/:campaign_id/assets', to: 'k_promotora_workspace#creative_library'
             get 'workspace/marketing/:campaign_id/media/:asset_id', to: 'k_promotora_workspace#creative_media'

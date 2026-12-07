@@ -1,4 +1,23 @@
 class Api::V1::Accounts::KPromotoraWorkspaceController < Api::V1::Accounts::KPromotoraCommandsController
+  NATIVE_QUERY_FIELDS = %i[id action target reason after query state product status origin days namespace partner].freeze
+  NATIVE_INPUT_FIELDS = [:version, :baseContentHash, :requestId, :confirm, :action, :revision, :paused, :minutes,
+                         :remoteId, :conversationId, :consentMessageId, :consentConfirmed, :adapter, :contractReference,
+                         :evidenceReference, :observedAt, :expiresAt, :digest, :reviewed, :plannedAt, :reference,
+                         :days, :evidenceHash, :optimizationId, :suggestionIndex,
+                         :uploadId, :assetId, :checksum, :packageHash, :sourceReference, :rightsConfirmed, :visualReviewed, :commercialReviewed,
+                         {
+                           content: [:name, :product, :kind, :destination, :caption,
+                                     { mediaIds: [], source: [:reference, :observedAt, :expiresAt] }],
+                           campaign: [:name, :inboxId, :channel, :product, :purpose, :text, :subject, { contactIds: [] }],
+                           brief: [:product, :name, :region, :regionCode, :destination, :title, :copy, :daily, :total, :start, :end, :format,
+                                   :assetId, :currency,
+                                   { claims: [], disclaimers: [],
+                                     source: [:active, :reference, :supplier, :observedAt, :expiresAt, { facts: [] }] }],
+                           settings: {}, fields: [:nome, :telefone, :matricula, :email,
+                                                  { endereco: [:cep, :rua, :numero, :complemento, :bairro, :cidade, :estado],
+                                                    dadosBancarios: %i[codigoBanco agencia conta digitoConta formaCredito chavePix tipoChavePixId] }]
+                         }].freeze
+
   before_action :creative_headers, only: %i[creative_upload creative_library creative_media]
 
   def index
@@ -44,19 +63,7 @@ class Api::V1::Accounts::KPromotoraWorkspaceController < Api::V1::Accounts::KPro
     input = params.require(:native_input)
     raise KPromotora::Client::InvalidFilter unless input.is_a?(ActionController::Parameters)
 
-    input.permit(
-      :id, :action, :target, :reason, :after, :query, :state, :product, :status, :origin,
-      input: [:version, :baseContentHash, :requestId, :confirm, :action, :revision, :paused, :minutes,
-              :remoteId, :conversationId, :consentMessageId, :consentConfirmed, :adapter, :contractReference,
-              :evidenceReference, :observedAt, :expiresAt,
-              :uploadId, :assetId, :checksum, :packageHash, :sourceReference, :rightsConfirmed, :visualReviewed, :commercialReviewed,
-              { brief: [:product, :name, :region, :regionCode, :destination, :title, :copy, :daily, :total, :start, :end, :format,
-                        :assetId, :currency,
-                        { claims: [], disclaimers: [], source: [:active, :reference, :supplier, :observedAt, :expiresAt, { facts: [] }] }],
-                settings: {}, fields: [:nome, :telefone, :matricula, :email,
-                                       { endereco: [:cep, :rua, :numero, :complemento, :bairro, :cidade, :estado],
-                                         dadosBancarios: %i[codigoBanco agencia conta digitoConta formaCredito chavePix tipoChavePixId] }] }]
-    ).to_h
+    input.permit(*NATIVE_QUERY_FIELDS, input: NATIVE_INPUT_FIELDS).to_h
   end
 
   def client

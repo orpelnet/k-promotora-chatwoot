@@ -33,6 +33,9 @@
 #
 class Campaign < ApplicationRecord
   include UrlHelper
+  attr_accessor :k_promotora_internal
+
+  validate { KPromotora::CampaignGuard.protect_mutation(self) }
   validates :account_id, presence: true
   validates :inbox_id, presence: true
   validates :title, presence: true
@@ -61,6 +64,8 @@ class Campaign < ApplicationRecord
   def trigger!
     return unless one_off?
     return unless feature_enabled?
+
+    KPromotora::CampaignGuard.check!(self)
     return unless mark_processing!
 
     execute_campaign

@@ -9,6 +9,9 @@ class Whatsapp::OneoffCampaignService
   end
 
   def perform_batch(cursor)
+    KPromotora::CampaignGuard.check!(campaign)
+    return KPromotora::MessageBatch.new(campaign).perform(cursor) if KPromotora::CampaignGuard.plan(campaign)
+
     contacts = audience_contacts.where('contacts.id > ?', cursor).order(:id).limit(BATCH_SIZE).to_a
     process_contacts(contacts)
     contacts.last.id if contacts.size == BATCH_SIZE

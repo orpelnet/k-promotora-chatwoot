@@ -2,8 +2,8 @@ class Sms::OneoffSmsCampaignService
   pattr_initialize [:campaign!]
 
   def perform
-    raise "Invalid campaign #{campaign.id}" if campaign.inbox.inbox_type != 'Sms' || !campaign.one_off?
-    raise 'Completed Campaign' if campaign.completed?
+    KPromotora::CampaignGuard.check!(campaign)
+    validate_campaign!
 
     audience_label_ids = campaign.audience.select { |audience| audience['type'] == 'Label' }.pluck('id')
     audience_labels = campaign.account.labels.where(id: audience_label_ids).pluck(:title)
@@ -12,6 +12,11 @@ class Sms::OneoffSmsCampaignService
   end
 
   private
+
+  def validate_campaign!
+    raise "Invalid campaign #{campaign.id}" if campaign.inbox.inbox_type != 'Sms' || !campaign.one_off?
+    raise 'Completed Campaign' if campaign.completed?
+  end
 
   delegate :inbox, to: :campaign
   delegate :channel, to: :inbox

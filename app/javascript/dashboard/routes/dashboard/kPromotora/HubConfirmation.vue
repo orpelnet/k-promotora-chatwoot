@@ -23,6 +23,10 @@ const savedReturn = sessionStorage.getItem(`kp-command-return:${accountId}`);
 const returnRoute = [
   'k_promotora_imports',
   'k_promotora_workspace',
+  'k_promotora_messages',
+  'k_promotora_core',
+  'k_promotora_studio',
+  'k_promotora_efficiency',
   'settings_integrations_k_promotora_meta',
 ].includes(savedReturn)
   ? savedReturn

@@ -20,6 +20,7 @@ vi.mock('dashboard/api/kPromotora', () => ({
 }));
 const global = {
   stubs: {
+    MarketingNavigation: true,
     Button: {
       props: ['label', 'disabled', 'type'],
       template:

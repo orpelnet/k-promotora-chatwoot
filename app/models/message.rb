@@ -67,6 +67,7 @@ class Message < ApplicationRecord
   before_validation :ensure_content_type
   before_validation :prevent_message_flooding
   before_save :ensure_processed_message_content
+  after_create { KPromotora::MarketingOptOut.record(self) }
   before_save :ensure_in_reply_to
 
   validates :account_id, presence: true
@@ -162,6 +163,8 @@ class Message < ApplicationRecord
       conversation: conversation.present? ? conversation_push_event_data : nil
     )
     data[:echo_id] = echo_id if echo_id.present?
+    attribution = KPromotora::MessageAttribution.for(self)
+    data[:k_promotora_attribution] = attribution if attribution
     data[:attachments] = attachments.map(&:push_event_data) if attachments.present?
     merge_sender_attributes(data)
   end

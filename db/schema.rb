@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_25_100456) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_07_215406) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1453,6 +1453,62 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_25_100456) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.jsonb "settings", default: {}
+  end
+
+  create_table "k_promotora_campaign_deliveries", force: :cascade do |t|
+    t.uuid "plan_id", null: false
+    t.bigint "contact_id", null: false
+    t.string "state", null: false
+    t.string "reason"
+    t.string "provider_id"
+    t.string "digest", null: false
+    t.uuid "consent_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["contact_id"], name: "index_k_promotora_campaign_deliveries_on_contact_id"
+    t.index ["plan_id", "contact_id"], name: "kp_campaign_recipient_once", unique: true
+    t.index ["provider_id"], name: "index_k_promotora_campaign_deliveries_on_provider_id"
+  end
+
+  create_table "k_promotora_marketing_consents", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "contact_id", null: false
+    t.bigint "inbox_id", null: false
+    t.string "product", null: false
+    t.string "evidence", null: false
+    t.datetime "observed_at", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "revoked_at"
+    t.uuid "authorization_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "inbox_id", "contact_id", "product"], name: "kp_marketing_consent_scope"
+    t.index ["account_id"], name: "index_k_promotora_marketing_consents_on_account_id"
+    t.index ["authorization_id"], name: "index_k_promotora_marketing_consents_on_authorization_id", unique: true
+    t.index ["contact_id"], name: "index_k_promotora_marketing_consents_on_contact_id"
+    t.index ["inbox_id"], name: "index_k_promotora_marketing_consents_on_inbox_id"
+  end
+
+  create_table "k_promotora_message_plans", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "inbox_id", null: false
+    t.bigint "user_id", null: false
+    t.bigint "approver_id"
+    t.bigint "campaign_id"
+    t.integer "revision", default: 1, null: false
+    t.jsonb "payload", default: {}, null: false
+    t.string "digest", null: false
+    t.string "state", default: "draft", null: false
+    t.uuid "approval_id"
+    t.uuid "schedule_id"
+    t.datetime "authorization_expires_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_k_promotora_message_plans_on_account_id"
+    t.index ["approver_id"], name: "index_k_promotora_message_plans_on_approver_id"
+    t.index ["campaign_id"], name: "index_k_promotora_message_plans_on_campaign_id", unique: true
+    t.index ["inbox_id"], name: "index_k_promotora_message_plans_on_inbox_id"
+    t.index ["user_id"], name: "index_k_promotora_message_plans_on_user_id"
   end
 
   create_table "labels", force: :cascade do |t|

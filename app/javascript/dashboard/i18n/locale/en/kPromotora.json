@@ -160,7 +160,23 @@
         "marketing_meta_preview": "Request exact Meta Ads previews",
         "marketing_meta_activate": "Activate the approved campaign",
         "marketing_meta_pause": "Pause the Meta Ads campaign",
-        "marketing_meta_reconcile": "Reconcile existing Meta Ads objects"
+        "marketing_meta_reconcile": "Reconcile existing Meta Ads objects",
+        "marketing_messages_approve": "Approve message and audience",
+        "marketing_messages_schedule": "Schedule message campaign",
+        "marketing_messages_consent": "Confirm marketing consent evidence",
+        "marketing_core_save": "Save SMS/email draft",
+        "marketing_core_approve": "Approve SMS/email campaign",
+        "marketing_core_create": "Create Core draft",
+        "marketing_core_dispatch": "Send next SMS/email batch",
+        "marketing_core_refresh": "Read Core status",
+        "marketing_core_reconcile": "Reconcile Core operation",
+        "marketing_content_save": "Save content package",
+        "marketing_content_approve": "Approve final content files",
+        "marketing_content_plan": "Plan manual publication",
+        "marketing_content_published": "Record manual publication evidence",
+        "marketing_meta_sync": "Collect Meta metrics",
+        "marketing_optimize": "Request evidence-based AI recommendations",
+        "marketing_optimization_draft": "Create optimization draft for fresh review"
       },
       "OPERATORS": {
         "ageRange": "Age between",
@@ -497,6 +513,176 @@
         "unknown": "Reconciliation required",
         "cancelled": "Cancelled"
       }
+    },
+    "MESSAGES": {
+      "TITLE": "Message campaigns",
+      "HELP": "Save a draft, review the exact message and audience, then approve and schedule. Consent is checked again before each send.",
+      "NEW": "New draft",
+      "NAME": "Campaign name",
+      "INBOX": "WhatsApp inbox",
+      "PRODUCT": "Product",
+      "SCHEDULE": "Schedule (local time)",
+      "AUDIENCE": "Selected recipients — consent is checked separately",
+      "SAVE": "Save draft and preview",
+      "REVIEWED": "I reviewed the saved message, audience and commercial conditions.",
+      "REASON": "Reason for this decision",
+      "APPROVE": "Review approval",
+      "SEND": "Confirm scheduling",
+      "PAUSE": "Pause campaign",
+      "CONSENT": "Marketing consent",
+      "CONSENT_HELP": "Contact imports and labels do not establish marketing consent. Record the source of explicit consent, product, channel and validity. Only approved text templates are available here.",
+      "CONTACT": "Contact",
+      "EVIDENCE": "Evidence reference",
+      "OBSERVED": "Consent observed at",
+      "EXPIRES": "Consent valid until",
+      "CONSENT_REVIEWED": "I verified explicit consent for marketing on this channel and product.",
+      "REVIEW_CONSENT": "Review consent evidence",
+      "REVOKE": "Revoke consent",
+      "PENDING": "Awaiting approval",
+      "STATES": {
+        "intent": "Outcome requires review",
+        "unknown": "Outcome uncertain",
+        "accepted": "Accepted by provider",
+        "delivered": "Delivered",
+        "read": "Read",
+        "failed": "Failed",
+        "suppressed": "Excluded before sending"
+      }
+    },
+    "MARKETING_NAV": {
+      "ADS": "Ads",
+      "MESSAGES": "WhatsApp campaigns",
+      "CORE": "SMS and email",
+      "STUDIO": "Content and calendar",
+      "EFFICIENCY": "Efficiency"
+    },
+    "CORE": {
+      "TITLE": "SMS and email campaigns",
+      "HELP": "CLT campaigns by SMS or email. Monthly SMS ceiling: US$ {limit}; channel limits also apply. Confirm one batch of up to 10 contacts at a time.",
+      "SUBJECT": "Email subject",
+      "TEXT": "Message",
+      "AUDIENCE": "Selected contacts: {count} / 100",
+      "ACTIONS": {
+        "approve": "Approve saved revision",
+        "create": "Prepare campaign for sending",
+        "dispatch": "Confirm next batch",
+        "refresh": "Refresh status",
+        "reconcile": "Reconcile uncertain operation"
+      },
+      "STATES": {
+        "draft": "Awaiting confirmed dispatch",
+        "creating": "Processing; requires review after interruption",
+        "queued": "Queued in Chatwoot",
+        "uncertain": "Outcome uncertain; dispatch held",
+        "suppressed": "Excluded by consent or suppression"
+      }
+    },
+    "STUDIO": {
+      "TITLE": "Content studio and calendar",
+      "HELP": "Prepare and approve final files, then plan their publication. Download files for manual posting; automatic publishing is not enabled.",
+      "NEW": "New content",
+      "UNSCHEDULED": "No planned date",
+      "SOURCE_EXPIRED": "Commercial source expired; publication held",
+      "KIND": "Content type",
+      "KINDS": {
+        "image": "Image",
+        "video": "Video",
+        "carousel": "Carousel"
+      },
+      "DESTINATION": "Intended destination",
+      "DESTINATIONS": {
+        "instagram_organic": "Instagram organic — manual export",
+        "facebook_organic": "Facebook organic — manual export",
+        "meta_ads": "Ad creative — export pending format homologation",
+        "export": "Export only"
+      },
+      "CAPTION": "Caption",
+      "EDITOR": "Crop and composition",
+      "INPUT": "Source file (optional for generated image)",
+      "FORMAT": "Export profile",
+      "OVERLAY": "Image title / generated title",
+      "GENERATED_COPY": "Generated image copy",
+      "CROP": {
+        "left": "Crop left (0–1)",
+        "top": "Crop top (0–1)",
+        "width": "Crop width (0–1)",
+        "height": "Crop height (0–1)"
+      },
+      "START": "Clip start in seconds",
+      "END": "Clip end in seconds (max 60-second clip)",
+      "RIGHTS_SOURCE": "Media origin / rights reference",
+      "RIGHTS": "I verified rights for this file and destination.",
+      "RENDER": "Prepare final file",
+      "SLIDESHOW": "Create video from ordered images (3 seconds each)",
+      "FINAL_FILES": "Final files in approved order",
+      "UP": "Move earlier",
+      "DOWN": "Move later",
+      "REMOVE": "Remove",
+      "PREVIEW": "Final file preview",
+      "EXPORT": "Download exact final file",
+      "REVIEWED": "I reviewed the final files, caption, source, rights and destination.",
+      "PLANNED": "Manual publication plan (local time)",
+      "PUBLICATION": "Actual publication URL (after manual posting)",
+      "ACTIONS": {
+        "approve": "Approve exact package",
+        "plan": "Plan manual publication",
+        "published": "Record manual publication"
+      },
+      "STATES": {
+        "draft": "Draft",
+        "approved": "Approved",
+        "planned": "Planned — manual export",
+        "manual_published": "Manual publication recorded",
+        "archived": "Archived"
+      },
+      "MEDIA_INVALID": "Unable to prepare this file. Check file type, size, crop and duration.",
+      "SOURCE_OBSERVED": "Commercial source observed at",
+      "SOURCE_EXPIRES": "Commercial source valid until",
+      "AI_PLAN": "Start from an AI campaign plan",
+      "IMPORT_PLAN": "Import plan and creative for review"
+    },
+    "EFFICIENCY": {
+      "TITLE": "Marketing efficiency",
+      "HELP": "Compare observed spend with verified campaign results. Paid credit is money disbursed to customers; revenue and profit are not available.",
+      "WINDOW": "Days",
+      "ALL": "All",
+      "PARTNER": "Campaign partner",
+      "CHANNEL": "Channel",
+      "NAMESPACES": {
+        "all": "All channels",
+        "meta_ads": "Meta Ads",
+        "chatwoot": "WhatsApp campaigns",
+        "core_aws": "Core SMS/email"
+      },
+      "CUTOFF": "Observed cutoff",
+      "COVERAGE": "Journey cohort across project channels: {total}; attributed: {attributed}; without attribution: {unattributed}.",
+      "SCOPE_PENDING": "Conversion tracking is not yet connected for this project.",
+      "LIMITED": "First 100 campaigns shown. Refine filters.",
+      "SPEND": "Observed ad spend",
+      "MEDIA": "Reach {reach} · impressions {impressions} · clicks {clicks}",
+      "FUNNEL": {
+        "leads": "Attributed journeys",
+        "offers": "Offers observed",
+        "qualified": "Eligible / qualified",
+        "submitted": "Proposals",
+        "signed": "CCB signature observed",
+        "paid": "Paid operations",
+        "conversations": "Conversations"
+      },
+      "CREDIT": "Authenticated paid credit",
+      "AMOUNT_COVERAGE": "Known amounts: {known}; paid operations without an amount: {missing}. Historical signatures and offers without recorded evidence are not reconstructed.",
+      "COSTS": "CPC BRL {cpc} · per proposal BRL {proposal} · per paid operation BRL {paid}",
+      "RECOMMENDATIONS": {
+        "METRICS_REQUIRED": "Collect observed cost/delivery metrics before comparing efficiency.",
+        "ATTRIBUTION_OR_SAMPLE_REQUIRED": "Check attribution and sample size before drawing a conversion conclusion.",
+        "REVIEW_SPEND_WITHOUT_PROPOSALS": "Review spend, message and audience: no attributed proposal is recorded in this cohort. This does not establish causation."
+      },
+      "MESSAGE_DELIVERY": "Native WhatsApp delivery history",
+      "MESSAGE_HELP": "Lifetime recipient ledger for each campaign, independent of the acquisition cohort above. Accepted, delivered, read and financial conversions are distinct. Core delivery costs and financial attribution remain unknown without verified evidence.",
+      "REVIEWED": "I reviewed the window, source, sample and coverage. AI suggestions do not authorize publication or budget changes.",
+      "SYNC": "Collect current Meta metrics",
+      "AI": "Request AI recommendations",
+      "DRAFT": "Create a new unapproved draft from this suggestion"
     }
   }
 }

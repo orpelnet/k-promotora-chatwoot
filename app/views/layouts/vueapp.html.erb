@@ -2,7 +2,7 @@
 <html>
   <head>
     <title>
-      <%= @global_config['INSTALLATION_NAME'] %>
+      <%= ENV.fetch('K_PROMOTORA_BRANDING_ENABLED', 'false') == 'true' ? 'Sac K Promotora' : @global_config['INSTALLATION_NAME'] %>
     </title>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, user-scalable=0"/>
     <% unless ChatwootApp.chatwoot_cloud? %>
@@ -25,13 +25,20 @@
       <link rel="apple-touch-icon" sizes="144x144" href="/apple-icon-144x144.png">
       <link rel="apple-touch-icon" sizes="152x152" href="/apple-icon-152x152.png">
       <link rel="apple-touch-icon" sizes="180x180" href="/apple-icon-180x180.png">
+      <% unless ENV.fetch('K_PROMOTORA_BRANDING_ENABLED', 'false') == 'true' %>
       <link rel="icon" type="image/png" sizes="192x192"  href="/android-icon-192x192.png">
       <link class="favicon" rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
       <link class="favicon" rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
       <link class="favicon" rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+      <% end %>
       <link rel="manifest" href="/manifest.json">
     <% end %>
-    <link rel="icon" type="image/png" sizes="512x512" href="<%= @global_config['LOGO_THUMBNAIL'] %>">
+    <% if ENV.fetch('K_PROMOTORA_BRANDING_ENABLED', 'false') == 'true' %>
+      <link rel="icon" type="image/x-icon" href="/k-promotora/favicon.ico?v=1">
+      <link rel="icon" type="image/png" sizes="32x32" href="/k-promotora/favicon-32.png?v=1">
+    <% else %>
+      <link rel="icon" type="image/png" sizes="512x512" href="<%= @global_config['LOGO_THUMBNAIL'] %>">
+    <% end %>
     <%= csrf_meta_tags %>
     <script>
       window.chatwootConfig = {

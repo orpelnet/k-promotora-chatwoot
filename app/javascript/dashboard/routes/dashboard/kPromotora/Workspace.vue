@@ -1,4 +1,5 @@
 <script setup>
+import MarketingNavigation from './MarketingNavigation.vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -149,6 +150,7 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="flex flex-col gap-5 overflow-auto bg-n-background p-6">
+    <MarketingNavigation v-if="resource === 'marketing'" />
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h1 class="text-xl font-medium text-n-slate-12">
         {{ t(`K_PROMOTORA.WORKSPACE.TITLES.${resource}`) }}

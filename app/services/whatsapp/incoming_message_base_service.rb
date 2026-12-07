@@ -50,6 +50,7 @@ class Whatsapp::IncomingMessageBaseService
 
   def process_statuses
     status = @processed_params[:statuses].first
+    KPromotora::MessageReceipt.record(inbox, status)
     return unless find_message_by_source_id(status[:id])
 
     update_whatsapp_identifiers_from_status(status)

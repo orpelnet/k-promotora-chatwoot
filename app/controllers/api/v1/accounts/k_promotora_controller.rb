@@ -5,6 +5,9 @@ class Api::V1::Accounts::KPromotoraController < Api::V1::Accounts::BaseControlle
   rescue_from KPromotora::Client::Unavailable do
     render json: { error: 'K_PROMOTORA_UNAVAILABLE' }, status: :service_unavailable
   end
+  rescue_from KPromotora::Client::InvalidFilter do
+    render json: { error: 'K_PROMOTORA_FILTER_INVALID' }, status: :unprocessable_entity
+  end
 
   def capabilities
     unless KPromotora::Client.enabled_for?(Current.account)
@@ -30,6 +33,14 @@ class Api::V1::Accounts::KPromotoraController < Api::V1::Accounts::BaseControlle
     conversation = Current.account.conversations.find_by!(display_id: params[:conversation_id])
     authorize conversation, :show?
     render json: client.conversation(conversation.display_id)
+  end
+
+  def hub
+    valid_types = %w[limit after product scope target].all? { |key| !params.key?(key) || params[key].is_a?(String) }
+    raise KPromotora::Client::InvalidFilter unless valid_types
+
+    filters = params.permit(:limit, :after, :product, :scope, :target).to_h
+    render json: client.hub(params[:kind], filters: filters)
   end
 
   private

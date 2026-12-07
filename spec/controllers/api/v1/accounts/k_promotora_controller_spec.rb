@@ -65,4 +65,36 @@ RSpec.describe 'K Promotora API', type: :request do
     expect(response).to have_http_status(:success)
     expect(client).to have_received(:conversation).with(conversation.display_id)
   end
+
+  it 'preserves hub authorization and filter failures from the private service' do
+    allow(client).to receive(:hub).and_raise(KPromotora::Client::Forbidden)
+    get "#{endpoint}/hub/partners", headers: administrator.create_new_auth_token
+    expect(response).to have_http_status(:forbidden)
+
+    allow(client).to receive(:hub).with('motor', filters: { 'limit' => '20' }).and_return({ 'records' => [] })
+    get "#{endpoint}/hub/motor", params: { limit: '20' }, headers: agent.create_new_auth_token
+    expect(response).to have_http_status(:success)
+    expect(response.parsed_body).to eq('records' => [])
+
+    allow(client).to receive(:hub).and_raise(KPromotora::Client::InvalidFilter)
+    get "#{endpoint}/hub/motor", params: { limit: '101' }, headers: agent.create_new_auth_token
+    expect(response).to have_http_status(:unprocessable_entity)
+  end
+
+  it 'does not contact the hub for another account or an unauthenticated user' do
+    allow(client).to receive(:hub)
+    get "#{endpoint}/hub/partners"
+    expect(response).to have_http_status(:unauthorized)
+    outsider = create(:user, account: create(:account), role: :administrator)
+    get "#{endpoint}/hub/partners", headers: outsider.create_new_auth_token
+    expect(response).to have_http_status(:unauthorized)
+    expect(client).not_to have_received(:hub)
+  end
+
+  it 'rejects malformed hub filter types before forwarding the request' do
+    allow(client).to receive(:hub)
+    get "#{endpoint}/hub/motor", params: { limit: ['20'] }, headers: agent.create_new_auth_token
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(client).not_to have_received(:hub)
+  end
 end

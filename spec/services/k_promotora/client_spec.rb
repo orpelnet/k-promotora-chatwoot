@@ -48,5 +48,16 @@ RSpec.describe KPromotora::Client do
         end
       end
     end
+
+    it 'only forwards known hub collections and encodes cursor values as query data' do
+      expect(client).to receive(:get).with('/v1/hub/partners?after=bank-a%26project%3Dother&limit=20').and_return({})
+      client.hub('partners', filters: { after: 'bank-a&project=other', limit: '20' })
+      expect { client.hub('../commands') }.to raise_error(described_class::InvalidFilter)
+    end
+
+    it 'keeps backend filter failures distinct from transport failures' do
+      expect { client.send(:check_response, instance_double(Net::HTTPResponse, code: '422')) }.to raise_error(described_class::InvalidFilter)
+      expect { client.send(:check_response, instance_double(Net::HTTPResponse, code: '403')) }.to raise_error(described_class::Forbidden)
+    end
   end
 end

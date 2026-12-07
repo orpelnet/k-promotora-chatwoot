@@ -70,7 +70,8 @@ const isMobile = computed(() => windowWidth.value < 768);
 
 const accountId = useMapGetter('getCurrentAccountId');
 const currentUserId = useMapGetter('getCurrentUserID');
-const { canReadOverview: canReadKPromotora } = useKPromotoraAccess();
+const { canReadOverview: canReadKPromotora, canReadHub: canReadKPromotoraHub } =
+  useKPromotoraAccess();
 const isFeatureEnabledonAccount = useMapGetter(
   'accounts/isFeatureEnabledonAccount'
 );
@@ -768,18 +769,31 @@ const menuItems = computed(() => {
         },
       ],
     },
-    ...(canReadKPromotora.value
+    ...(canReadKPromotora.value || canReadKPromotoraHub.value
       ? [
           {
             name: 'K Promotora',
             label: t('K_PROMOTORA.TITLE'),
             icon: 'i-lucide-landmark',
             children: [
-              {
-                name: 'K Promotora Overview',
-                label: t('K_PROMOTORA.OVERVIEW'),
-                to: accountScopedRoute('k_promotora_overview'),
-              },
+              ...(canReadKPromotora.value
+                ? [
+                    {
+                      name: 'K Promotora Overview',
+                      label: t('K_PROMOTORA.OVERVIEW'),
+                      to: accountScopedRoute('k_promotora_overview'),
+                    },
+                  ]
+                : []),
+              ...(canReadKPromotoraHub.value
+                ? [
+                    {
+                      name: 'K Promotora Hub',
+                      label: t('K_PROMOTORA.HUB.TITLE'),
+                      to: accountScopedRoute('k_promotora_hub'),
+                    },
+                  ]
+                : []),
             ],
           },
         ]

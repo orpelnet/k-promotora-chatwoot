@@ -4,6 +4,7 @@ import api from 'dashboard/api/kPromotora';
 
 // This cache only controls navigation. Every backend request checks the live grant.
 const capabilities = ref([]);
+const readOnly = ref(true);
 let loadedIdentity = '';
 let requestVersion = 0;
 
@@ -20,10 +21,14 @@ export function useKPromotoraAccess() {
       requestVersion += 1;
       const version = requestVersion;
       capabilities.value = [];
+      readOnly.value = true;
       if (!account || !user) return;
       try {
         const { data } = await api.capabilities(account);
-        if (version === requestVersion) capabilities.value = data.capabilities;
+        if (version === requestVersion) {
+          capabilities.value = data.capabilities;
+          readOnly.value = data.readOnly !== false;
+        }
       } catch {
         // An unavailable backend never grants local access.
       }
@@ -32,6 +37,16 @@ export function useKPromotoraAccess() {
   );
 
   return {
+    canOpenWorkerSignature: computed(() =>
+      capabilities.value.includes('proposal:sign')
+    ),
+    canReadHub: computed(() => capabilities.value.includes('hub:read')),
+    canConfigureHub: computed(
+      () => !readOnly.value && capabilities.value.includes('hub:configure')
+    ),
+    canPublishHub: computed(
+      () => !readOnly.value && capabilities.value.includes('hub:publish')
+    ),
     canReadOverview: computed(() =>
       capabilities.value.includes('overview:read')
     ),

@@ -1,7 +1,21 @@
 import { frontendURL } from 'dashboard/helper/URLHelper';
 import Overview from './Overview.vue';
+import Hub from './Hub.vue';
+import HubConfirmation from './HubConfirmation.vue';
 
 export const routes = [
+  {
+    path: frontendURL('accounts/:accountId/k-promotora/confirmation'),
+    name: 'k_promotora_confirmation',
+    component: HubConfirmation,
+    meta: { permissions: ['administrator', 'agent', 'custom_role'] },
+  },
+  {
+    path: frontendURL('accounts/:accountId/k-promotora/hub'),
+    name: 'k_promotora_hub',
+    component: Hub,
+    meta: { permissions: ['administrator', 'agent', 'custom_role'] },
+  },
   {
     path: frontendURL('accounts/:accountId/k-promotora'),
     name: 'k_promotora_overview',

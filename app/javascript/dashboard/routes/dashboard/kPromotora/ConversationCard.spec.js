@@ -4,7 +4,11 @@ import Card from './ConversationCard.vue';
 import api from 'dashboard/api/kPromotora';
 
 const access = vi.hoisted(() => ({ allowed: null }));
-vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: key => key }) }));
+vi.mock('vue-i18n', () => ({
+  useI18n: () => ({
+    t: (key, values) => (values?.id ? `${key} ${values.id}` : key),
+  }),
+}));
 vi.mock('dashboard/composables/store', () => ({
   useMapGetter: () => ref('1'),
 }));
@@ -22,6 +26,30 @@ const render = () =>
   });
 
 describe('financial context in a conversation', () => {
+  it('shows the confirmed worker operation in the authorized conversation', async () => {
+    access.allowed = ref(true);
+    api.conversation.mockResolvedValueOnce({
+      data: {
+        journeys: [
+          {
+            id: 'worker-operation',
+            source: 'worker',
+            product: 'clt',
+            state: 'submitted',
+            operation_id: '123456',
+          },
+        ],
+      },
+    });
+    const wrapper = render();
+    await flushPromises();
+    expect(wrapper.text()).toContain('CLT');
+    expect(wrapper.text()).toContain('123456');
+    expect(wrapper.find('a').exists()).toBe(false);
+    wrapper.unmount();
+    api.conversation.mockClear();
+  });
+
   it('does not contact the backend or add controls for an ordinary operator', async () => {
     access.allowed = ref(false);
     const wrapper = render();

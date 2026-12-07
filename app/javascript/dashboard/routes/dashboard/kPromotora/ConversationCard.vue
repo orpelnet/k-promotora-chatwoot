@@ -5,6 +5,7 @@ import { useMapGetter } from 'dashboard/composables/store';
 import { useKPromotoraAccess } from 'dashboard/composables/useKPromotoraAccess';
 import api from 'dashboard/api/kPromotora';
 import Button from 'dashboard/components-next/button/Button.vue';
+import ProposalDetail from './ProposalDetail.vue';
 
 const props = defineProps({
   conversationId: { type: [String, Number], required: true },
@@ -15,12 +16,14 @@ const { canReadConversation } = useKPromotoraAccess();
 const journeys = ref([]);
 const loading = ref(false);
 const unavailable = ref(false);
+const expanded = ref(null);
 let requestVersion = 0;
 
 async function load() {
   requestVersion += 1;
   const version = requestVersion;
   journeys.value = [];
+  expanded.value = null;
   unavailable.value = false;
   loading.value = false;
   if (!canReadConversation.value) return;
@@ -80,6 +83,22 @@ watch([accountId, () => props.conversationId, canReadConversation], load, {
           journey.product.toUpperCase()
         }}</span>
         <span class="ms-2">{{ journey.state }}</span>
+        <p v-if="journey.operation_id" class="mt-1 break-words">
+          {{ t('K_PROMOTORA.OPERATION', { id: journey.operation_id }) }}
+        </p>
+        <Button
+          v-if="journey.source === 'worker'"
+          type="button"
+          :label="t('K_PROMOTORA.PROPOSAL.DETAILS')"
+          size="xs"
+          ghost
+          @click="expanded = expanded === journey.id ? null : journey.id"
+        />
+        <ProposalDetail
+          v-if="expanded === journey.id && journey.source === 'worker'"
+          :operation-id="journey.id"
+          :conversation-id="conversationId"
+        />
       </li>
     </ul>
   </section>

@@ -14,4 +14,42 @@ export default {
       `/api/v1/accounts/${accountId}/k_promotora/conversations/${conversationId}`
     );
   },
+  proposal(accountId, conversationId, id) {
+    return axios.get(
+      `/api/v1/accounts/${accountId}/k_promotora/conversations/${conversationId}/proposals/${id}`
+    );
+  },
+  beginSignature(accountId, conversationId, id) {
+    return axios.post(
+      `/api/v1/accounts/${accountId}/k_promotora/conversations/${conversationId}/proposals/${id}/signature-checks`,
+      {}
+    );
+  },
+  signature(accountId, conversationId, id, checkId, open = false) {
+    return axios.get(
+      `/api/v1/accounts/${accountId}/k_promotora/conversations/${conversationId}/proposals/${id}/signature-checks/${checkId}${open ? '/open' : ''}`
+    );
+  },
+  hub(accountId, kind, params) {
+    return axios.get(`/api/v1/accounts/${accountId}/k_promotora/hub/${kind}`, {
+      params,
+    });
+  },
+  confirmHub(accountId, input) {
+    return axios.post(
+      `/api/v1/accounts/${accountId}/k_promotora/hub-confirmations`,
+      input
+    );
+  },
+  completeHub(accountId, input) {
+    return axios.post(
+      `/api/v1/accounts/${accountId}/k_promotora/hub-confirmation-callback`,
+      input
+    );
+  },
+  hubCommandStatus(accountId, id) {
+    return axios.get(
+      `/api/v1/accounts/${accountId}/k_promotora/hub-commands/${id}`
+    );
+  },
 };

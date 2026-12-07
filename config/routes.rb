@@ -59,7 +59,15 @@ Rails.application.routes.draw do
           resource :k_promotora, only: [], controller: 'k_promotora' do
             get :capabilities
             get :overview
+            get 'hub/:kind', action: :hub, as: :hub
+            post 'hub-confirmations', to: 'k_promotora_commands#confirm'
+            post 'hub-confirmation-callback', to: 'k_promotora_commands#complete'
+            get 'hub-commands/:id', to: 'k_promotora_commands#show'
             get 'conversations/:conversation_id', action: :conversation, as: :conversation
+            get 'conversations/:conversation_id/proposals/:operation_id', to: 'k_promotora_proposals#show'
+            post 'conversations/:conversation_id/proposals/:operation_id/signature-checks', to: 'k_promotora_proposals#create'
+            get 'conversations/:conversation_id/proposals/:operation_id/signature-checks/:check_id', to: 'k_promotora_proposals#signature'
+            get 'conversations/:conversation_id/proposals/:operation_id/signature-checks/:check_id/open', to: 'k_promotora_proposals#open_signature'
           end
           if ChatwootApp.enterprise?
             resources :monitors, only: [:index, :show, :create, :update, :destroy] do

@@ -1,10 +1,15 @@
 require 'net/http'
 require 'openssl'
 require 'jwt'
+require 'digest'
 
 class KPromotora::Client
   class Unavailable < StandardError; end
   class Forbidden < StandardError; end
+  class InvalidFilter < StandardError; end
+  class Conflict < StandardError; end
+  class NotFound < StandardError; end
+  class RateLimited < StandardError; end
 
   MAX_RESPONSE_BYTES = 1.megabyte
   ASSERTION_TTL = 30
@@ -34,17 +39,26 @@ class KPromotora::Client
     get("/v1/conversations/#{id}")
   end
 
+  def hub(kind, filters: {})
+    raise InvalidFilter unless %w[partners products accounts bindings motor policy-schema rules route].include?(kind)
+
+    query = URI.encode_www_form(filters)
+    get("/v1/hub/#{kind}#{query.empty? ? '' : "?#{query}"}")
+  end
+
   private
 
-  def assertion(path)
+  def assertion(path, method: 'GET', body: nil)
     now = Time.now.to_i
-    JWT.encode({
-                 iss: ENV.fetch('K_PROMOTORA_BRIDGE_ISSUER'),
-                 aud: ENV.fetch('K_PROMOTORA_BRIDGE_AUDIENCE'),
-                 sub: @user.id.to_s, account_id: @account.id.to_s,
-                 environment: ENV.fetch('K_PROMOTORA_BRIDGE_ENVIRONMENT'),
-                 method: 'GET', path: path, iat: now, exp: now + ASSERTION_TTL, jti: SecureRandom.uuid
-               }, OpenSSL::PKey::RSA.new(File.read(ENV.fetch('K_PROMOTORA_BRIDGE_SIGNING_KEY_FILE'))), 'RS256', typ: 'JWT')
+    claims = {
+      iss: ENV.fetch('K_PROMOTORA_BRIDGE_ISSUER'),
+      aud: ENV.fetch('K_PROMOTORA_BRIDGE_AUDIENCE'),
+      sub: @user.id.to_s, account_id: @account.id.to_s,
+      environment: ENV.fetch('K_PROMOTORA_BRIDGE_ENVIRONMENT'),
+      method: method, path: path, iat: now, exp: now + ASSERTION_TTL, jti: SecureRandom.uuid
+    }
+    claims[:body_sha256] = Digest::SHA256.hexdigest(body) if body
+    JWT.encode(claims, OpenSSL::PKey::RSA.new(File.read(ENV.fetch('K_PROMOTORA_BRIDGE_SIGNING_KEY_FILE'))), 'RS256', typ: 'JWT')
   end
 
   def connection
@@ -74,15 +88,29 @@ class KPromotora::Client
   end
 
   def get(path)
+    perform(path, Net::HTTP::Get)
+  end
+
+  def post(path, payload)
+    perform(path, Net::HTTP::Post, JSON.generate(payload))
+  end
+
+  def build_request(path, type, body)
+    request = type.new(path)
+    request.body = body if body
+    request['Content-Type'] = 'application/json' if body
+    request['Authorization'] = "Bearer #{assertion(path, method: request.method, body: body)}"
+    request
+  end
+
+  def perform(path, type, payload = nil)
     raise Forbidden unless self.class.enabled_for?(@account)
 
-    request = Net::HTTP::Get.new(path)
-    request['Authorization'] = "Bearer #{assertion(path)}"
+    request = build_request(path, type, payload)
     body = +''
     connection.start do |http|
       http.request(request) do |response|
-        raise Forbidden if response.code.in?(%w[401 403])
-        raise Unavailable unless response.code == '200'
+        check_response(response)
 
         response.read_body do |chunk|
           body << chunk
@@ -91,9 +119,18 @@ class KPromotora::Client
       end
     end
     JSON.parse(body)
-  rescue Forbidden
+  rescue Forbidden, InvalidFilter, Conflict, NotFound, RateLimited
     raise
   rescue StandardError
     raise Unavailable
+  end
+
+  def check_response(response)
+    raise Forbidden if response.code.in?(%w[401 403])
+    raise InvalidFilter if response.code == '422'
+    raise Conflict if response.code == '409'
+    raise NotFound if response.code == '404'
+    raise RateLimited if response.code == '429'
+    raise Unavailable unless response.code == '200'
   end
 end

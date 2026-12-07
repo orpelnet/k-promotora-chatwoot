@@ -7,6 +7,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 const props = defineProps({
   accountId: { type: String, required: true },
   command: { type: Object, required: true },
+  returnRoute: { type: String, default: 'k_promotora_hub' },
 });
 const { t } = useI18n();
 const loading = ref(false);
@@ -15,7 +16,15 @@ let active = true;
 const details = computed(() =>
   Object.entries(props.command.payload).filter(
     ([key]) =>
-      !['rules', 'source', 'bindings', 'scope', 'credentialRef'].includes(key)
+      ![
+        'rules',
+        'source',
+        'bindings',
+        'scope',
+        'credentialRef',
+        'reviewDigest',
+        'baseBatchId',
+      ].includes(key)
   )
 );
 
@@ -36,6 +45,10 @@ async function submit() {
     });
     if (!active) return;
     sessionStorage.setItem(`kp-hub-command:${props.accountId}`, data.commandId);
+    sessionStorage.setItem(
+      `kp-command-return:${props.accountId}`,
+      props.returnRoute
+    );
     window.location.assign(data.authorizationUrl);
   } catch (failure) {
     if (!active) return;

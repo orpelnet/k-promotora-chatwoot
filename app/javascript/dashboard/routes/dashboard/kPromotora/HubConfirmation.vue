@@ -19,6 +19,9 @@ const commandId = ref(
     ? route.query.commandId
     : sessionStorage.getItem(`kp-hub-command:${accountId}`)
 );
+const savedReturn = sessionStorage.getItem(`kp-command-return:${accountId}`);
+const returnRoute =
+  savedReturn === 'k_promotora_imports' ? savedReturn : 'k_promotora_hub';
 const state = ref('checking');
 const error = ref('');
 const POLL_INTERVAL_MS = 1500;
@@ -121,7 +124,7 @@ onBeforeUnmount(stop);
       @click="checkStatus"
     />
     <router-link
-      :to="{ name: 'k_promotora_hub', params: { accountId } }"
+      :to="{ name: returnRoute, params: { accountId } }"
       class="text-sm text-n-blue-11"
     >
       {{ t('K_PROMOTORA.COMMAND.BACK') }}

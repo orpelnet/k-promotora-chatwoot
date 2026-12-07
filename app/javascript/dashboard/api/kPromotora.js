@@ -1,6 +1,21 @@
 /* global axios */
 
 export default {
+  imports(accountId) {
+    return axios.get(`/api/v1/accounts/${accountId}/k_promotora/imports`);
+  },
+  importBatch(accountId, id) {
+    return axios.get(`/api/v1/accounts/${accountId}/k_promotora/imports/${id}`);
+  },
+  previewImport(accountId, file) {
+    return axios.post(
+      `/api/v1/accounts/${accountId}/k_promotora/imports`,
+      file,
+      {
+        headers: { 'Content-Type': 'text/csv; charset=utf-8' },
+      }
+    );
+  },
   capabilities(accountId) {
     return axios.get(`/api/v1/accounts/${accountId}/k_promotora/capabilities`);
   },

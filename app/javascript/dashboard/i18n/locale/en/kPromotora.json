@@ -104,7 +104,11 @@
         "credentialRef": "Protected credential reference (optional)",
         "externalProductCode": "Provider product code",
         "financier": "Financing institution reference (optional)",
-        "enabled": "Availability"
+        "enabled": "Availability",
+        "baseVersion": "Reviewed policy version",
+        "maxAgeHours": "Source validity (hours)",
+        "dailyLeadLimit": "Daily limit per account",
+        "allowUnknownConsent": "Accept missing consent marker by source declaration"
       },
       "KINDS": {
         "integrator": "Integrator",
@@ -132,7 +136,9 @@
         "binding_update": "Edit partner-product binding",
         "binding_enable": "Change binding availability",
         "rules_publish": "Publish eligibility restrictions",
-        "route_publish": "Publish routing order"
+        "route_publish": "Publish routing order",
+        "imports_confirm": "Confirm operational CSV batch",
+        "imports_policy": "Publish intake policy"
       },
       "OPERATORS": {
         "ageRange": "Age between",
@@ -184,6 +190,48 @@
         "error": "Could not confirm signing availability. Try again."
       },
       "PARTNER_PRODUCT": "{partner} · {product}"
+    },
+    "IMPORTS": {
+      "TITLE": "Operational CSV",
+      "PREVIEW": "Batch review",
+      "POLICY": "Intake policy",
+      "POLICY_HELP": "Limits apply to future admissions and calls. Explicit refusals always block processing. Saving does not start services.",
+      "DAILY_LIMIT": "Daily limit per account (maximum 1,000)",
+      "MAX_AGE": "Source data validity (hours)",
+      "DECLARED_CONSENT": "Accept the source declaration when the consent marker is missing",
+      "FILE": "Full source snapshot (CSV, up to 10 MiB / 10,000 leads)",
+      "VALIDATE": "Validate file",
+      "HELP": "New leads join the end of the queue; known journeys retain their position. Missing journeys stay queued. Importing never starts workers or creates proposals.",
+      "REVIEW_CONFIRM": "Review and confirm import",
+      "REVIEW_POLICY": "Review policy change",
+      "CANCEL_REVIEW": "Edit review",
+      "LOADING": "Loading…",
+      "DISABLED": "CSV intake has not been configured for this account.",
+      "EXPORTED": "Exported at {date} · {count} source rows",
+      "PENDING": "{pending} rows have initial data issues; {excluded} rows without a valid phone are excluded from new intake. This review does not establish credit eligibility.",
+      "ISSUE": "CSV record {row}: {code}",
+      "TRUNCATED": "Only the first 100 issues are shown.",
+      "STALE": "This source snapshot has expired. Import a newer export.",
+      "CONFIRMED": "This batch is already confirmed. Repeating it does not reactivate it or duplicate processing.",
+      "QUEUE": "Queue balance",
+      "RECEIVED": "{count} journeys received across imports",
+      "HISTORY": "Last 50 batches",
+      "EMPTY": "No batches received.",
+      "ACTIVE": "Latest confirmed batch",
+      "OPEN": "Review batch",
+      "INVALID": "The file or review is invalid or has changed. Refresh the batch and policy, check the source export and review again.",
+      "TOO_LARGE": "The file exceeds 10 MiB.",
+      "COUNTS": {
+        "new": "New journeys",
+        "changed": "Changed journeys",
+        "unchanged": "Unchanged journeys",
+        "absent": "Absent, kept in queue"
+      },
+      "STATUS": {
+        "preview": "Awaiting confirmation",
+        "confirmed": "Imported",
+        "expired": "Preview expired"
+      }
     }
   }
 }

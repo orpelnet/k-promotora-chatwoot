@@ -95,18 +95,18 @@ class KPromotora::Client
     perform(path, Net::HTTP::Post, JSON.generate(payload))
   end
 
-  def build_request(path, type, body)
+  def build_request(path, type, body, content_type = 'application/json')
     request = type.new(path)
     request.body = body if body
-    request['Content-Type'] = 'application/json' if body
+    request['Content-Type'] = content_type if body
     request['Authorization'] = "Bearer #{assertion(path, method: request.method, body: body)}"
     request
   end
 
-  def perform(path, type, payload = nil)
+  def perform(path, type, payload = nil, content_type: 'application/json')
     raise Forbidden unless self.class.enabled_for?(@account)
 
-    request = build_request(path, type, payload)
+    request = build_request(path, type, payload, content_type)
     body = +''
     connection.start do |http|
       http.request(request) do |response|

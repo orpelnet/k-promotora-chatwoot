@@ -59,6 +59,9 @@ Rails.application.routes.draw do
           resource :k_promotora, only: [], controller: 'k_promotora' do
             get :capabilities
             get :overview
+            get 'imports', to: 'k_promotora_imports#index'
+            post 'imports', to: 'k_promotora_imports#create'
+            get 'imports/:id', to: 'k_promotora_imports#show'
             get 'hub/:kind', action: :hub, as: :hub
             post 'hub-confirmations', to: 'k_promotora_commands#confirm'
             post 'hub-confirmation-callback', to: 'k_promotora_commands#complete'

@@ -39,14 +39,39 @@ describe('K Promotora navigation access', () => {
     expect(second.vm.canReadConversation).toBe(false);
 
     api.capabilities.mockResolvedValueOnce({
-      data: { capabilities: ['overview:read'] },
+      data: {
+        capabilities: [
+          'overview:read',
+          'imports:read',
+          'imports:upload',
+          'imports:confirm',
+        ],
+        csvEnabled: true,
+        readOnly: true,
+      },
     });
     identity.account.value = '3';
     await flushPromises();
     expect(first.vm.canReadOverview).toBe(true);
+    expect(first.vm.canReadImports).toBe(true);
+    expect(first.vm.canUploadImports).toBe(true);
+    expect(first.vm.canConfirmImports).toBe(false);
+    api.capabilities.mockResolvedValueOnce({
+      data: {
+        capabilities: ['imports:read', 'imports:confirm'],
+        csvEnabled: true,
+        readOnly: false,
+      },
+    });
+    identity.account.value = '4';
+    await flushPromises();
+    expect(first.vm.canConfirmImports).toBe(true);
+    expect(first.vm.canUploadImports).toBe(false);
     identity.user.value = null;
     await flushPromises();
     expect(first.vm.canReadOverview).toBe(false);
+    expect(first.vm.canReadImports).toBe(false);
+    expect(first.vm.canConfirmImports).toBe(false);
     first.unmount();
     second.unmount();
   });

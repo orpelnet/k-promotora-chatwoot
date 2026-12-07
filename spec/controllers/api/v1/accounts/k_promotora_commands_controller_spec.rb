@@ -64,4 +64,21 @@ RSpec.describe 'K Promotora native commands API', type: :request do
     post "#{endpoint}/hub-confirmations", params: { command: command }, headers: agent.create_new_auth_token, as: :json
     expect(response).to have_http_status(:too_many_requests)
   end
+
+  it 'preserves CSV review null base and explicit false policy consent without accepting row payloads' do
+    command['action'] = 'imports.confirm'
+    command['target'] = SecureRandom.uuid
+    command['payload'] = { 'baseBatchId' => nil, 'reviewDigest' => 'a' * 64 }
+    allow(client).to receive(:confirm).and_return({ 'authorizationUrl' => 'https://identity.example.test/authorize' })
+    post "#{endpoint}/hub-confirmations", params: { command: command }, headers: agent.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:success)
+    expect(client).to have_received(:confirm).with(command: command)
+
+    command['action'] = 'imports.policy'
+    command['target'] = 'synthetic-source'
+    command['payload'] = { 'baseVersion' => 0, 'maxAgeHours' => 168, 'dailyLeadLimit' => 1000, 'allowUnknownConsent' => false }
+    post "#{endpoint}/hub-confirmations", params: { command: command }, headers: agent.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:success)
+    expect(client).to have_received(:confirm).with(command: command)
+  end
 end

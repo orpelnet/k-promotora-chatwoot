@@ -36,6 +36,7 @@ class Api::V1::Accounts::KPromotoraCommandsController < Api::V1::Accounts::BaseC
     params.require(:command).permit(:id, :action, :target, :baseRevision, :reason, payload: [
                                       :code, :name, :kind, :partner, :product, :account, :adapter, :credentialRef,
                                       :externalProductCode, :financier, :enabled, :scope,
+                                      :baseBatchId, :reviewDigest, :baseVersion, :dailyLeadLimit, :maxAgeHours, :allowUnknownConsent,
                                       { bindings: [], source: [:reference, :observedAt, :expiresAt],
                                         rules: [:id, :name, :enabled, :field, :stage, :operator, :min, :max, :value, { value: [] }] }
                                     ]).to_h

@@ -199,7 +199,9 @@
         "marketing_content_published": "Record manual publication evidence",
         "marketing_meta_sync": "Collect Meta metrics",
         "marketing_optimize": "Request evidence-based AI recommendations",
-        "marketing_optimization_draft": "Create optimization draft for fresh review"
+        "marketing_optimization_draft": "Create optimization draft for fresh review",
+        "integration_presenca_configure": "Configure Presença API connection",
+        "proposal_select": "Choose proposal for contracting"
       },
       "OPERATORS": {
         "ageRange": "Age between",

@@ -199,7 +199,9 @@
         "marketing_content_published": "Registrar evidência de publicação manual",
         "marketing_meta_sync": "Coletar métricas da Meta",
         "marketing_optimize": "Solicitar recomendações de IA com base nas evidências",
-        "marketing_optimization_draft": "Criar rascunho de otimização para nova revisão"
+        "marketing_optimization_draft": "Criar rascunho de otimização para nova revisão",
+        "integration_presenca_configure": "Configurar conexão com a API Presença",
+        "proposal_select": "Escolher proposta para contratação"
       },
       "OPERATORS": {
         "ageRange": "Idade entre",

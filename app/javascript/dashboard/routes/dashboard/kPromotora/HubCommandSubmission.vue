@@ -31,6 +31,8 @@ const details = computed(() =>
 );
 
 function valueText(value) {
+  if (value === 'parallel') return t('K_PROMOTORA.PIVOT.PARALLEL');
+  if (value === 'cascade') return t('K_PROMOTORA.PIVOT.CASCADE');
   if (typeof value === 'boolean')
     return t(value ? 'K_PROMOTORA.COMMAND.YES' : 'K_PROMOTORA.COMMAND.NO');
   if (Array.isArray(value)) return value.map(valueText).join(', ');

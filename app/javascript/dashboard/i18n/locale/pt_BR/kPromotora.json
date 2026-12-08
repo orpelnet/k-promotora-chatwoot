@@ -131,7 +131,8 @@
         "baseVersion": "Versão da política revisada",
         "maxAgeHours": "Validade da fonte (horas)",
         "dailyLeadLimit": "Limite diário por conta",
-        "allowUnknownConsent": "Aceitar declaração da origem quando faltar o marcador de consentimento"
+        "allowUnknownConsent": "Aceitar declaração da origem quando faltar o marcador de consentimento",
+        "mode": "Modo de roteamento"
       },
       "KINDS": {
         "integrator": "Integrador",

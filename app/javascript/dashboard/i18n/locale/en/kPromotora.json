@@ -131,7 +131,8 @@
         "baseVersion": "Reviewed policy version",
         "maxAgeHours": "Source validity (hours)",
         "dailyLeadLimit": "Daily limit per account",
-        "allowUnknownConsent": "Accept missing consent marker by source declaration"
+        "allowUnknownConsent": "Accept missing consent marker by source declaration",
+        "mode": "Routing mode"
       },
       "KINDS": {
         "integrator": "Integrator",

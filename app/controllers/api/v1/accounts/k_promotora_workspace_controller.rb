@@ -1,6 +1,6 @@
 class Api::V1::Accounts::KPromotoraWorkspaceController < Api::V1::Accounts::KPromotoraCommandsController
   NATIVE_QUERY_FIELDS = %i[id action target reason after query state product status origin days namespace partner].freeze
-  NATIVE_INPUT_FIELDS = [:version, :baseContentHash, :requestId, :confirm, :action, :revision, :paused, :minutes,
+  NATIVE_INPUT_FIELDS = [:token, :tenantId, :version, :baseContentHash, :requestId, :confirm, :action, :revision, :paused, :minutes,
                          :remoteId, :conversationId, :consentMessageId, :consentConfirmed, :adapter, :contractReference,
                          :evidenceReference, :observedAt, :expiresAt, :digest, :reviewed, :plannedAt, :reference,
                          :days, :evidenceHash, :optimizationId, :suggestionIndex,

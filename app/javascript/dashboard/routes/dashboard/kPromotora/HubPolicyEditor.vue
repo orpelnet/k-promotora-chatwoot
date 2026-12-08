@@ -2,6 +2,10 @@
 import { onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import api from 'dashboard/api/kPromotora';
+import Input from 'dashboard/components-next/input/Input.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
+import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
+import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import HubCommandSubmission from './HubCommandSubmission.vue';
 
@@ -21,6 +25,7 @@ const revision = ref(0);
 const command = ref(null);
 const rules = ref([]);
 const bindings = ref([]);
+const routingMode = ref('parallel');
 const reason = ref('');
 const source = reactive({ reference: '', observedAt: '', expiresAt: '' });
 let active = true;
@@ -53,6 +58,7 @@ onMounted(async () => {
       valuesText: Array.isArray(rule.value) ? rule.value.join('\n') : '',
     }));
     bindings.value = current.data.bindings ?? [];
+    routingMode.value = current.data.mode ?? 'parallel';
     source.reference = current.data.source_reference ?? '';
     source.observedAt = localDate(current.data.observed_at);
     source.expiresAt = localDate(current.data.expires_at);
@@ -74,6 +80,11 @@ function changeOperator(rule) {
   }
 }
 
+function booleanValue(rule, value, selected) {
+  rule.value = selected
+    ? [...new Set([...rule.value, value])]
+    : rule.value.filter(item => item !== value);
+}
 function addRule() {
   rules.value.push({
     id: crypto.randomUUID(),
@@ -128,7 +139,7 @@ function review() {
               expiresAt: new Date(source.expiresAt).toISOString(),
             },
           }
-        : { bindings: [...bindings.value] };
+        : { bindings: [...bindings.value], mode: routingMode.value };
     command.value = {
       id: crypto.randomUUID(),
       action: `${props.mode}.publish`,
@@ -152,10 +163,11 @@ onBeforeUnmount(() => {
     class="flex flex-col gap-4 rounded-xl border border-n-weak bg-n-solid-1 p-5"
   >
     <div class="flex items-center justify-between gap-3">
-      <h2 class="font-medium text-n-slate-12">
+      <h2 class="break-words text-heading-3 text-n-slate-12">
         {{ t(`K_PROMOTORA.COMMAND.ACTIONS.${mode}_publish`) }} · {{ target }}
       </h2>
       <Button
+        size="sm"
         type="button"
         :label="t('K_PROMOTORA.COMMAND.CLOSE')"
         variant="ghost"
@@ -183,90 +195,134 @@ onBeforeUnmount(() => {
         <div
           v-for="(rule, index) in rules"
           :key="rule.id"
-          class="grid gap-3 rounded-lg border border-n-weak p-4 md:grid-cols-2"
+          class="grid gap-4 rounded-lg border border-n-weak p-4 md:grid-cols-2"
         >
-          <label class="text-sm">
-            <span>{{ t('K_PROMOTORA.COMMAND.FIELDS.name') }}</span>
-            <input
-              v-model="rule.name"
-              type="text"
-              autocomplete="off"
-              required
-              maxlength="160"
-          /></label>
-          <label class="text-sm">
-            <span>{{ t('K_PROMOTORA.COMMAND.FACT') }}</span>
-            <select v-model="rule.field" @change="resetRule(rule)">
-              <option
-                v-for="(_, field) in schema.fields"
-                :key="field"
-                :value="field"
-              >
-                {{ t(`K_PROMOTORA.COMMAND.FACTS.${field.replace('.', '_')}`) }}
-              </option>
-            </select></label
-          >
-          <label class="text-sm">
-            <span>{{ t('K_PROMOTORA.COMMAND.CONDITION') }}</span>
-            <select v-model="rule.operator" @change="changeOperator(rule)">
-              <option
-                v-for="operator in schema.operators[schema.fields[rule.field]]"
-                :key="operator"
-                :value="operator"
-              >
-                {{ t(`K_PROMOTORA.COMMAND.OPERATORS.${operator}`) }}
-              </option>
-            </select></label
-          >
+          <Input
+            v-model="rule.name"
+            :label="t('K_PROMOTORA.COMMAND.FIELDS.name')"
+            autocomplete="off"
+            required
+            maxlength="160"
+          />
+          <div class="flex flex-col gap-2">
+            <span class="text-heading-3 text-n-slate-12">{{
+              t('K_PROMOTORA.COMMAND.FACT')
+            }}</span>
+            <Select
+              v-model="rule.field"
+              :aria-label="t('K_PROMOTORA.COMMAND.FACT')"
+              :options="
+                Object.keys(schema.fields).map(value => ({
+                  value,
+                  label: t(
+                    `K_PROMOTORA.COMMAND.FACTS.${value.replace('.', '_')}`
+                  ),
+                }))
+              "
+              @update:model-value="resetRule(rule)"
+            />
+          </div>
+          <div class="flex flex-col gap-2">
+            <span class="text-heading-3 text-n-slate-12">{{
+              t('K_PROMOTORA.COMMAND.CONDITION')
+            }}</span>
+            <Select
+              v-model="rule.operator"
+              :aria-label="t('K_PROMOTORA.COMMAND.CONDITION')"
+              :options="
+                schema.operators[schema.fields[rule.field]].map(value => ({
+                  value,
+                  label: t(`K_PROMOTORA.COMMAND.OPERATORS.${value}`),
+                }))
+              "
+              @update:model-value="changeOperator(rule)"
+            />
+          </div>
           <template v-if="rule.operator === 'ageRange'">
-            <label class="text-sm">
-              <span>{{ t('K_PROMOTORA.COMMAND.MINIMUM') }}</span>
-              <input
-                v-model.number="rule.min"
-                type="number"
-                min="0"
-                max="120"
-                required
-            /></label>
-            <label class="text-sm">
-              <span>{{ t('K_PROMOTORA.COMMAND.MAXIMUM') }}</span>
-              <input
-                v-model.number="rule.max"
-                type="number"
-                min="0"
-                max="120"
-                required
-            /></label>
+            <Input
+              v-model="rule.min"
+              type="number"
+              min="0"
+              max="120"
+              required
+              :label="t('K_PROMOTORA.COMMAND.MINIMUM')"
+            />
+            <Input
+              v-model="rule.max"
+              type="number"
+              min="0"
+              max="120"
+              required
+              :label="t('K_PROMOTORA.COMMAND.MAXIMUM')"
+            />
           </template>
-          <label v-else-if="rule.operator !== 'isNull'" class="text-sm">
-            <span>{{ t('K_PROMOTORA.COMMAND.VALUE') }}</span>
-
-            <select
-              v-if="schema.fields[rule.field] === 'boolean'"
-              v-model="rule.value"
-              :multiple="['in', 'notIn'].includes(rule.operator)"
-            >
-              <option :value="true">{{ t('K_PROMOTORA.COMMAND.YES') }}</option>
-              <option :value="false">{{ t('K_PROMOTORA.COMMAND.NO') }}</option>
-            </select>
-            <textarea
+          <div
+            v-else-if="rule.operator !== 'isNull'"
+            class="flex flex-col gap-2"
+          >
+            <template v-if="schema.fields[rule.field] === 'boolean'">
+              <span class="text-heading-3 text-n-slate-12">{{
+                t('K_PROMOTORA.COMMAND.VALUE')
+              }}</span>
+              <template v-if="['in', 'notIn'].includes(rule.operator)">
+                <label
+                  v-for="value in [true, false]"
+                  :key="String(value)"
+                  class="flex items-center gap-2 text-sm text-n-slate-12"
+                >
+                  <Checkbox
+                    :model-value="rule.value.includes(value)"
+                    @update:model-value="booleanValue(rule, value, $event)"
+                  />
+                  <span>{{
+                    t(
+                      value
+                        ? 'K_PROMOTORA.COMMAND.YES'
+                        : 'K_PROMOTORA.COMMAND.NO'
+                    )
+                  }}</span>
+                </label>
+              </template>
+              <Select
+                v-else
+                v-model="rule.value"
+                :aria-label="t('K_PROMOTORA.COMMAND.VALUE')"
+                :options="
+                  [true, false].map(value => ({
+                    value,
+                    label: t(
+                      value
+                        ? 'K_PROMOTORA.COMMAND.YES'
+                        : 'K_PROMOTORA.COMMAND.NO'
+                    ),
+                  }))
+                "
+              />
+            </template>
+            <TextArea
               v-else-if="['in', 'notIn'].includes(rule.operator)"
               v-model="rule.valuesText"
-              required
+              :label="t('K_PROMOTORA.COMMAND.VALUE')"
               :placeholder="t('K_PROMOTORA.COMMAND.ONE_PER_LINE')"
+              :max-length="10000"
+              required
             />
-            <input
+            <Input
               v-else
               v-model="rule.value"
               :type="rule.operator === 'monthsGte' ? 'number' : 'text'"
+              :label="t('K_PROMOTORA.COMMAND.VALUE')"
               required
             />
-          </label>
-          <label class="text-sm"
-            ><input v-model="rule.enabled" type="checkbox" />
-            <span>{{ t('K_PROMOTORA.HUB.ENABLED') }}</span>
-          </label>
+          </div>
+          <label class="flex items-center gap-2 text-sm text-n-slate-12"
+            ><Checkbox v-model="rule.enabled" /><span>{{
+              t('K_PROMOTORA.HUB.ENABLED')
+            }}</span></label
+          >
           <Button
+            class="justify-self-start"
+            size="sm"
             type="button"
             :label="t('K_PROMOTORA.COMMAND.REMOVE')"
             variant="ghost"
@@ -274,60 +330,66 @@ onBeforeUnmount(() => {
           />
         </div>
         <Button
+          class="self-start"
+          size="sm"
           type="button"
           :label="t('K_PROMOTORA.COMMAND.ADD_RULE')"
           :disabled="rules.length >= MAX_RULES"
           variant="ghost"
           @click="addRule"
         />
-        <label class="text-sm">
-          <span>{{ t('K_PROMOTORA.COMMAND.SOURCE') }}</span>
-          <input
-            v-model="source.reference"
-            type="text"
-            autocomplete="off"
-            required
-            maxlength="500"
-        /></label>
-        <label class="text-sm">
-          <span>{{ t('K_PROMOTORA.COMMAND.OBSERVED_AT') }}</span>
-          <input
+        <Input
+          v-model="source.reference"
+          :label="t('K_PROMOTORA.COMMAND.SOURCE')"
+          autocomplete="off"
+          required
+          maxlength="500"
+        />
+        <div class="grid gap-4 md:grid-cols-2">
+          <Input
             v-model="source.observedAt"
             type="datetime-local"
             step="0.001"
             required
-        /></label>
-        <label class="text-sm">
-          <span>{{ t('K_PROMOTORA.COMMAND.EXPIRES_AT') }}</span>
-          <input
+            :label="t('K_PROMOTORA.COMMAND.OBSERVED_AT')"
+          />
+          <Input
             v-model="source.expiresAt"
             type="datetime-local"
             step="0.001"
             required
-        /></label>
+            :label="t('K_PROMOTORA.COMMAND.EXPIRES_AT')"
+          />
+        </div>
       </template>
       <template v-else>
         <p class="text-sm text-n-slate-11">
           {{ t('K_PROMOTORA.COMMAND.ROUTE_HELP') }}
         </p>
+        <Select
+          v-model="routingMode"
+          :aria-label="t('K_PROMOTORA.PIVOT.MODE')"
+          :options="[
+            { value: 'parallel', label: t('K_PROMOTORA.PIVOT.PARALLEL') },
+            { value: 'cascade', label: t('K_PROMOTORA.PIVOT.CASCADE') },
+          ]"
+        />
         <div
           v-for="(_, index) in bindings"
           :key="index"
-          class="flex flex-wrap items-center gap-3"
+          class="flex flex-wrap items-end gap-3"
         >
-          <label class="text-sm">
-            <span>{{
-              t('K_PROMOTORA.COMMAND.BINDING_PRIORITY', {
-                priority: index + 1,
-              })
-            }}</span>
-            <input
-              v-model="bindings[index]"
-              type="text"
-              autocomplete="off"
-              required
-          /></label>
+          <Input
+            v-model="bindings[index]"
+            class="min-w-64 flex-1"
+            :label="
+              t('K_PROMOTORA.COMMAND.BINDING_PRIORITY', { priority: index + 1 })
+            "
+            autocomplete="off"
+            required
+          />
           <Button
+            size="sm"
             type="button"
             :label="t('K_PROMOTORA.COMMAND.REMOVE')"
             variant="ghost"
@@ -335,6 +397,8 @@ onBeforeUnmount(() => {
           />
         </div>
         <Button
+          class="self-start"
+          size="sm"
           type="button"
           :label="t('K_PROMOTORA.COMMAND.ADD_BINDING')"
           variant="ghost"
@@ -342,16 +406,16 @@ onBeforeUnmount(() => {
           @click="bindings.push('')"
         />
       </template>
-      <label class="text-sm">
-        <span>{{ t('K_PROMOTORA.COMMAND.REASON') }}</span>
-        <input
-          v-model="reason"
-          type="text"
-          autocomplete="off"
-          required
-          maxlength="500"
-      /></label>
+      <Input
+        v-model="reason"
+        :label="t('K_PROMOTORA.COMMAND.REASON')"
+        autocomplete="off"
+        required
+        maxlength="500"
+      />
       <Button
+        class="self-start"
+        size="sm"
         type="submit"
         :label="t('K_PROMOTORA.COMMAND.REVIEW')"
         :disabled="mode === 'route' && !bindings.length"

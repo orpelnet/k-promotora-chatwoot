@@ -2,6 +2,10 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useKPromotoraAccess } from 'dashboard/composables/useKPromotoraAccess';
+import Input from 'dashboard/components-next/input/Input.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
+import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
+import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 
 const props = defineProps({
@@ -90,151 +94,130 @@ function review() {
     </h2>
     <p class="text-sm text-n-slate-11">{{ t('K_PROMOTORA.MARKETING.HELP') }}</p>
     <p v-if="detail.review || detail.delivery" class="text-sm text-n-slate-12">
-      {{ detail.review }} · {{ detail.delivery }}
+      {{ t(`K_PROMOTORA.MARKETING.REVIEW_STATES.${detail.review}`) }} ·
+      {{ t(`K_PROMOTORA.MARKETING.DELIVERY_STATES.${detail.delivery}`) }}
     </p>
     <p class="text-sm text-n-slate-11">
       {{ t('K_PROMOTORA.MARKETING.PENDING') }}
     </p>
-    <form class="grid gap-3 md:grid-cols-2" @submit.prevent="review">
-      <div class="flex flex-col gap-1">
-        <label for="marketing-product">{{ t('K_PROMOTORA.PRODUCT') }}</label>
-        <select
+    <form class="grid gap-4 md:grid-cols-2" @submit.prevent="review">
+      <div class="flex flex-col gap-2">
+        <label for="marketing-product" class="text-heading-3 text-n-slate-12">{{
+          t('K_PROMOTORA.PRODUCT')
+        }}</label>
+        <Select
           id="marketing-product"
           v-model="brief.product"
           :disabled="!canEdit"
-        >
-          <option
-            v-for="value in ['clt', 'inss', 'siape']"
-            :key="value"
-            :value="value"
-          >
-            {{ value.toUpperCase() }}
-          </option>
-        </select>
+          :aria-label="t('K_PROMOTORA.PRODUCT')"
+          :options="
+            ['clt', 'inss', 'siape'].map(value => ({
+              value,
+              label: value.toUpperCase(),
+            }))
+          "
+        />
       </div>
-      <div class="flex flex-col gap-1">
-        <label for="marketing-format">{{
+      <div class="flex flex-col gap-2">
+        <label for="marketing-format" class="text-heading-3 text-n-slate-12">{{
           t('K_PROMOTORA.MARKETING.FORMAT')
         }}</label>
-        <select
+        <Select
           id="marketing-format"
           v-model="brief.format"
           :disabled="!canEdit"
-        >
-          <option value="FEED">{{ t('K_PROMOTORA.MARKETING.FEED') }}</option>
-          <option value="STORIES">
-            {{ t('K_PROMOTORA.MARKETING.STORIES') }}
-          </option>
-        </select>
-      </div>
-      <div v-for="field in fields" :key="field" class="flex flex-col gap-1">
-        <label :for="`marketing-${field}`">{{
-          t(`K_PROMOTORA.MARKETING.FIELDS.${field}`)
-        }}</label>
-        <input
-          :id="`marketing-${field}`"
-          v-model="brief[field]"
-          type="text"
-          maxlength="120"
-          autocomplete="off"
-          :disabled="!canEdit"
+          :aria-label="t('K_PROMOTORA.MARKETING.FORMAT')"
+          :options="
+            ['FEED', 'STORIES'].map(value => ({
+              value,
+              label: t(`K_PROMOTORA.MARKETING.${value}`),
+            }))
+          "
         />
       </div>
-      <div class="flex flex-col gap-1 md:col-span-2">
-        <label for="marketing-copy">{{
-          t('K_PROMOTORA.MARKETING.COPY')
-        }}</label>
-        <textarea
-          id="marketing-copy"
-          v-model="brief.copy"
-          maxlength="2000"
-          rows="5"
-          :disabled="!canEdit"
-        />
-      </div>
-      <div
-        v-for="field in ['start', 'end']"
+      <Input
+        v-for="field in fields"
+        :id="`marketing-${field}`"
         :key="field"
-        class="flex flex-col gap-1"
-      >
-        <label :for="`marketing-${field}`">{{
-          t(`K_PROMOTORA.MARKETING.FIELDS.${field}`)
-        }}</label>
-        <input
-          :id="`marketing-${field}`"
-          :value="localDate(brief[field])"
-          type="datetime-local"
-          :disabled="!canEdit"
-          @change="setDate(brief, field, $event.target.value)"
-        />
-      </div>
-      <div
+        v-model="brief[field]"
+        :label="t(`K_PROMOTORA.MARKETING.FIELDS.${field}`)"
+        maxlength="120"
+        autocomplete="off"
+        :disabled="!canEdit"
+      />
+      <TextArea
+        id="marketing-copy"
+        v-model="brief.copy"
+        class="md:col-span-2"
+        :label="t('K_PROMOTORA.MARKETING.COPY')"
+        :max-length="2000"
+        :disabled="!canEdit"
+      />
+      <Input
+        v-for="field in ['start', 'end']"
+        :id="`marketing-${field}`"
+        :key="field"
+        :model-value="localDate(brief[field])"
+        type="datetime-local"
+        :label="t(`K_PROMOTORA.MARKETING.FIELDS.${field}`)"
+        :disabled="!canEdit"
+        @update:model-value="setDate(brief, field, $event)"
+      />
+      <template
         v-for="field in ['reference', 'supplier', 'observedAt', 'expiresAt']"
         :key="field"
-        class="flex flex-col gap-1"
       >
-        <label :for="`marketing-source-${field}`">{{
-          t(`K_PROMOTORA.MARKETING.SOURCE.${field}`)
-        }}</label>
-        <input
+        <Input
           v-if="['observedAt', 'expiresAt'].includes(field)"
           :id="`marketing-source-${field}`"
-          :value="localDate(brief.source[field])"
+          :model-value="localDate(brief.source[field])"
           type="datetime-local"
+          :label="t(`K_PROMOTORA.MARKETING.SOURCE.${field}`)"
           :disabled="!canEdit"
-          @change="setDate(brief.source, field, $event.target.value)"
+          @update:model-value="setDate(brief.source, field, $event)"
         />
-        <input
+        <Input
           v-else
           :id="`marketing-source-${field}`"
           v-model="brief.source[field]"
-          type="text"
           maxlength="500"
+          :label="t(`K_PROMOTORA.MARKETING.SOURCE.${field}`)"
           :disabled="!canEdit"
         />
-      </div>
-      <div class="flex items-center gap-2">
-        <input
+      </template>
+      <label
+        class="flex items-center gap-2 text-sm text-n-slate-12 md:col-span-2"
+      >
+        <Checkbox
           id="marketing-source-active"
           v-model="brief.source.active"
-          type="checkbox"
           :disabled="!canEdit"
         />
-        <label for="marketing-source-active">{{
-          t('K_PROMOTORA.MARKETING.SOURCE_ACTIVE')
-        }}</label>
-      </div>
-      <div
+        <span>{{ t('K_PROMOTORA.MARKETING.SOURCE_ACTIVE') }}</span>
+      </label>
+      <TextArea
         v-for="field in ['claims', 'disclaimers', 'facts']"
+        :id="`marketing-${field}`"
         :key="field"
-        class="flex flex-col gap-1 md:col-span-2"
-      >
-        <label :for="`marketing-${field}`">{{
-          t(`K_PROMOTORA.MARKETING.LINES.${field}`)
-        }}</label>
-        <textarea
-          :id="`marketing-${field}`"
-          v-model="multiline[field]"
-          rows="3"
-          maxlength="6000"
-          :disabled="!canEdit"
-        />
-      </div>
-      <div class="flex flex-col gap-1 md:col-span-2">
-        <label for="marketing-reason">{{
-          t('K_PROMOTORA.COMMAND.REASON')
-        }}</label>
-        <input
-          id="marketing-reason"
-          v-model="reason"
-          type="text"
-          minlength="10"
-          maxlength="300"
-          :disabled="!canEdit"
-        />
-      </div>
+        v-model="multiline[field]"
+        class="md:col-span-2"
+        :label="t(`K_PROMOTORA.MARKETING.LINES.${field}`)"
+        :max-length="6000"
+        :disabled="!canEdit"
+      />
+      <Input
+        id="marketing-reason"
+        v-model="reason"
+        class="md:col-span-2"
+        :label="t('K_PROMOTORA.COMMAND.REASON')"
+        minlength="10"
+        maxlength="300"
+        :disabled="!canEdit"
+      />
       <Button
         v-if="canChangeNative('marketing:edit') && detail.editable"
+        class="justify-self-start"
+        size="sm"
         type="submit"
         :disabled="!canEdit || reason.trim().length < 10"
         :label="t('K_PROMOTORA.MARKETING.REVIEW')"

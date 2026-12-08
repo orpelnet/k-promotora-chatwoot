@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import DetailsPageLayout from 'dashboard/components-next/DetailsPageLayout.vue';
+import DetailsPageLayout from './MarketingPageLayout.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import { marketingTabs, marketingDestination } from './marketingNavigation';
 const props = defineProps({

@@ -33,6 +33,18 @@ RSpec.describe 'K Promotora native workspace API', type: :request do
     expect(client).to have_received(:prepare).with(input)
   end
 
+  it 'forwards Presenca credentials only inside the protected native input and discards caller-controlled endpoint' do
+    allow(client).to receive(:prepare).and_return({ 'command' => { 'id' => SecureRandom.uuid } })
+    input = { 'id' => SecureRandom.uuid, 'action' => 'integration.presenca.configure', 'target' => SecureRandom.uuid,
+              'reason' => 'Reviewed synthetic connection',
+              'input' => { 'version' => 0, 'token' => 'synthetic-api-key', 'tenantId' => 'synthetic-tenant', 'reviewed' => true } }
+    payload = input.deep_merge('input' => { 'apiBaseUrl' => 'https://untrusted.example.test' })
+    post "#{endpoint}/drafts", params: { native_input: payload }, headers: agent.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:success)
+    expect(client).to have_received(:prepare).with(input)
+    expect(response.body).not_to include('synthetic-api-key')
+  end
+
   it 'preserves explicit consent confirmation, setting false and numeric limits in transient requests' do
     allow(client).to receive(:prepare).and_return({ 'command' => { 'id' => SecureRandom.uuid } })
     input = { 'id' => SecureRandom.uuid, 'action' => 'operations.command', 'target' => 'settings', 'reason' => 'Synthetic reviewed settings',

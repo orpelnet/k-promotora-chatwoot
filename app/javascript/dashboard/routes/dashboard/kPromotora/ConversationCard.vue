@@ -17,6 +17,7 @@ const journeys = ref([]);
 const loading = ref(false);
 const unavailable = ref(false);
 const expanded = ref(null);
+const truncated = ref(false);
 let requestVersion = 0;
 
 async function load() {
@@ -33,7 +34,10 @@ async function load() {
       accountId.value,
       props.conversationId
     );
-    if (version === requestVersion) journeys.value = data.journeys;
+    if (version === requestVersion) {
+      journeys.value = data.journeys;
+      truncated.value = data.truncated === true;
+    }
   } catch {
     if (version === requestVersion) unavailable.value = true;
   } finally {
@@ -80,7 +84,9 @@ watch([accountId, () => props.conversationId, canReadConversation], load, {
         class="text-sm text-n-slate-11"
       >
         <span class="font-medium text-n-slate-12">{{
-          journey.product.toUpperCase()
+          [journey.partner_name, journey.product.toUpperCase()]
+            .filter(Boolean)
+            .join(' · ')
         }}</span>
         <span class="ms-2">{{ journey.state }}</span>
         <p v-if="journey.operation_id" class="mt-1 break-words">
@@ -94,6 +100,17 @@ watch([accountId, () => props.conversationId, canReadConversation], load, {
           ghost
           @click="expanded = expanded === journey.id ? null : journey.id"
         />
+        <RouterLink
+          v-if="journey.source === 'worker'"
+          :to="{
+            name: 'k_promotora_workspace',
+            params: { accountId, resource: 'proposals' },
+            query: { proposal: journey.id },
+          }"
+          class="block mt-2 text-n-blue-11"
+        >
+          {{ t('K_PROMOTORA.PIVOT.OPEN_PROPOSALS') }}
+        </RouterLink>
         <ProposalDetail
           v-if="expanded === journey.id && journey.source === 'worker'"
           :operation-id="journey.id"
@@ -101,5 +118,8 @@ watch([accountId, () => props.conversationId, canReadConversation], load, {
         />
       </li>
     </ul>
+    <p v-if="truncated" class="mt-2 text-sm text-n-amber-11">
+      {{ t('K_PROMOTORA.PIVOT.MORE_PROPOSALS') }}
+    </p>
   </section>
 </template>

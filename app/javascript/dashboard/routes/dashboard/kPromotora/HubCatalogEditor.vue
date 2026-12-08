@@ -1,6 +1,9 @@
 <script setup>
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import Input from 'dashboard/components-next/input/Input.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
+import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import HubCommandSubmission from './HubCommandSubmission.vue';
 
@@ -89,6 +92,8 @@ function review() {
         {{ t(`K_PROMOTORA.COMMAND.ACTIONS.${entity}_${mode}`) }}
       </h2>
       <Button
+        class="self-start shrink-0"
+        size="sm"
         type="button"
         :label="t('K_PROMOTORA.COMMAND.CLOSE')"
         variant="ghost"
@@ -101,50 +106,63 @@ function review() {
       @submit.prevent="review"
     >
       <template v-if="!activation">
-        <label
+        <div
           v-for="field in definition[entity].filter(
             key =>
               key !== 'credentialRef' || mode === 'create' || replaceCredential
           )"
           :key="field"
-          class="text-sm text-n-slate-12"
+          class="flex flex-col gap-2"
         >
-          {{ t(`K_PROMOTORA.COMMAND.FIELDS.${field}`) }}
-          <select v-if="field === 'kind'" v-model="form[field]">
-            <option
-              v-for="value in ['integrator', 'bank', 'both']"
-              :key="value"
-              :value="value"
-            >
-              {{ t(`K_PROMOTORA.COMMAND.KINDS.${value}`) }}
-            </option>
-          </select>
-          <select v-else-if="field === 'adapter'" v-model="form[field]">
-            <option value="presenca_clt_v1">
-              {{ t('K_PROMOTORA.COMMAND.ADAPTER_PRESENCA') }}
-            </option>
-            <option value="synthetic_v1">
-              {{ t('K_PROMOTORA.COMMAND.SYNTHETIC') }}
-            </option>
-          </select>
-          <input
-            v-else
+          <label
+            v-if="['kind', 'adapter'].includes(field)"
+            :for="`hub-${field}`"
+            class="text-sm font-medium text-n-slate-12"
+          >
+            {{ t(`K_PROMOTORA.COMMAND.FIELDS.${field}`) }}
+          </label>
+          <Select
+            v-if="field === 'kind'"
+            :id="`hub-${field}`"
             v-model="form[field]"
-            :disabled="field === 'code' && mode !== 'create'"
-            :required="!['financier', 'credentialRef'].includes(field)"
-            :maxlength="
-              field === 'name'
-                ? 160
-                : field === 'externalProductCode'
-                  ? 80
-                  : 160
+            :aria-label="t(`K_PROMOTORA.COMMAND.FIELDS.${field}`)"
+            :options="
+              ['integrator', 'bank', 'both'].map(value => ({
+                value,
+                label: t(`K_PROMOTORA.COMMAND.KINDS.${value}`),
+              }))
             "
           />
-        </label>
+          <Select
+            v-else-if="field === 'adapter'"
+            :id="`hub-${field}`"
+            v-model="form[field]"
+            :aria-label="t(`K_PROMOTORA.COMMAND.FIELDS.${field}`)"
+            :options="[
+              {
+                value: 'presenca_clt_v1',
+                label: t('K_PROMOTORA.COMMAND.ADAPTER_PRESENCA'),
+              },
+              {
+                value: 'synthetic_v1',
+                label: t('K_PROMOTORA.COMMAND.SYNTHETIC'),
+              },
+            ]"
+          />
+          <Input
+            v-else
+            v-model="form[field]"
+            :label="t(`K_PROMOTORA.COMMAND.FIELDS.${field}`)"
+            :disabled="field === 'code' && mode !== 'create'"
+            :required="!['financier', 'credentialRef'].includes(field)"
+            :maxlength="field === 'externalProductCode' ? 80 : 160"
+          />
+        </div>
         <label
           v-if="entity === 'account' && mode === 'update'"
-          class="text-sm text-n-slate-12 md:col-span-2"
-          ><input v-model="replaceCredential" type="checkbox" />
+          class="flex items-center gap-2 text-sm text-n-slate-12 md:col-span-2"
+        >
+          <Checkbox v-model="replaceCredential" />
           <span>{{ t('K_PROMOTORA.COMMAND.CREDENTIAL_HELP') }}</span>
         </label>
       </template>
@@ -157,16 +175,20 @@ function review() {
           )
         }}
       </p>
-      <label class="text-sm text-n-slate-12 md:col-span-2">
-        <span>{{ t('K_PROMOTORA.COMMAND.REASON') }}</span>
-        <input
-          v-model="reason"
-          type="text"
-          autocomplete="off"
-          required
-          maxlength="500"
-      /></label>
-      <Button type="submit" :label="t('K_PROMOTORA.COMMAND.REVIEW')" />
+      <Input
+        v-model="reason"
+        class="md:col-span-2"
+        :label="t('K_PROMOTORA.COMMAND.REASON')"
+        autocomplete="off"
+        required
+        maxlength="500"
+      />
+      <Button
+        class="justify-self-start"
+        size="sm"
+        type="submit"
+        :label="t('K_PROMOTORA.COMMAND.REVIEW')"
+      />
     </form>
     <HubCommandSubmission
       v-if="command"

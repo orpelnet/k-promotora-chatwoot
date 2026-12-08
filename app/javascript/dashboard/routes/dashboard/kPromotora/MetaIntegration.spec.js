@@ -54,8 +54,10 @@ beforeEach(() => {
 it('stages a replacement token for confirmation and clears the secret from the form', async () => {
   const w = mount(MetaIntegration, { global });
   await flushPromises();
-  expect(w.find('[name="meta-token"]').element.value).toBe('');
-  await w.find('[name="meta-token"]').setValue('synthetic-replacement-token');
+  expect(w.find('input[name="meta-token"]').element.value).toBe('');
+  await w
+    .find('input[name="meta-token"]')
+    .setValue('synthetic-replacement-token');
   await w.find('form').trigger('submit');
   await flushPromises();
   expect(api.prepareWorkspace).toHaveBeenCalledWith(
@@ -69,7 +71,7 @@ it('stages a replacement token for confirmation and clears the secret from the f
       }),
     })
   );
-  expect(w.find('[name="meta-token"]').element.value).toBe('');
+  expect(w.find('input[name="meta-token"]').element.value).toBe('');
   expect(w.text()).not.toContain('synthetic-replacement-token');
   expect(w.find('[data-test="confirmation"]').exists()).toBe(true);
   w.unmount();
@@ -77,7 +79,7 @@ it('stages a replacement token for confirmation and clears the secret from the f
 it('ignores late account data and does not carry form values or tokens to another account', async () => {
   const w = mount(MetaIntegration, { global });
   await flushPromises();
-  await w.find('[name="meta-token"]').setValue('synthetic');
+  await w.find('input[name="meta-token"]').setValue('synthetic');
   api.searchWorkspace.mockResolvedValueOnce({
     data: {
       meta: {
@@ -89,8 +91,8 @@ it('ignores late account data and does not carry form values or tokens to anothe
   });
   route.params.accountId = '2';
   await flushPromises();
-  expect(w.find('[name="account"]').element.value).toBe('');
-  expect(w.find('[name="meta-token"]').element.value).toBe('');
+  expect(w.find('input[name="account"]').element.value).toBe('');
+  expect(w.find('input[name="meta-token"]').element.value).toBe('');
   w.unmount();
 });
 it('keeps read-only users from staging integration configuration', async () => {
@@ -100,7 +102,9 @@ it('keeps read-only users from staging integration configuration', async () => {
   await w.find('form').trigger('submit');
   await flushPromises();
   expect(api.prepareWorkspace).not.toHaveBeenCalled();
-  expect(w.find('[name="meta-token"]').attributes('disabled')).toBeDefined();
+  expect(
+    w.find('input[name="meta-token"]').attributes('disabled')
+  ).toBeDefined();
   w.unmount();
 });
 it('does not apply a late staged response or clear the token of the next account', async () => {
@@ -112,7 +116,7 @@ it('does not apply a late staged response or clear the token of the next account
   );
   const w = mount(MetaIntegration, { global });
   await flushPromises();
-  await w.find('[name="meta-token"]').setValue('synthetic-first-token');
+  await w.find('input[name="meta-token"]').setValue('synthetic-first-token');
   await w.find('form').trigger('submit');
   await flushPromises();
   api.searchWorkspace.mockResolvedValueOnce({
@@ -126,10 +130,10 @@ it('does not apply a late staged response or clear the token of the next account
   });
   route.params.accountId = '2';
   await flushPromises();
-  await w.find('[name="meta-token"]').setValue('synthetic-next-token');
+  await w.find('input[name="meta-token"]').setValue('synthetic-next-token');
   finish({ data: { command: { id: 'stale', payload: { draftId: 'stale' } } } });
   await flushPromises();
-  expect(w.find('[name="meta-token"]').element.value).toBe(
+  expect(w.find('input[name="meta-token"]').element.value).toBe(
     'synthetic-next-token'
   );
   expect(w.find('[data-test="confirmation"]').exists()).toBe(false);

@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { reactive, ref } from 'vue';
 import Imports from './Imports.vue';
 import api from 'dashboard/api/kPromotora';
+import ImportUploadDialog from './ImportUploadDialog.vue';
 
 const route = reactive({ params: { accountId: '1' } });
 const uploadAllowed = ref(true);
@@ -47,6 +48,11 @@ const render = () =>
           template:
             '<button :type="type || \'button\'" :disabled="disabled">{{ label }}</button>',
         },
+        ImportUploadDialog: {
+          name: 'ImportUploadDialog',
+          props: ['show', 'busy'],
+          template: '<div />',
+        },
         HubCommandSubmission: {
           name: 'HubCommandSubmission',
           props: ['command', 'returnRoute'],
@@ -70,18 +76,14 @@ it('uploads the exact File and requires a separate reviewed command to confirm',
   const file = new File(['synthetic CSV'], 'synthetic.csv', {
     type: 'text/csv',
   });
-  Object.defineProperty(wrapper.find('input[type=file]').element, 'files', {
-    value: [file],
-  });
-  await wrapper.find('input[type=file]').trigger('change');
-  await wrapper.find('form').trigger('submit');
+  wrapper.findComponent(ImportUploadDialog).vm.$emit('upload', file);
   await flushPromises();
   expect(api.previewImport).toHaveBeenCalledWith('1', file);
   expect(wrapper.find('[data-test=review]').exists()).toBe(false);
   await wrapper
     .find('input[type=text]')
     .setValue('Reviewed synthetic snapshot');
-  await wrapper.findAll('form')[1].trigger('submit');
+  await wrapper.findAll('form')[0].trigger('submit');
   await flushPromises();
   const review = wrapper.findComponent({ name: 'HubCommandSubmission' });
   expect(review.props('command')).toMatchObject({
@@ -107,7 +109,7 @@ it('hides upload from readers and discards late responses from another account',
   await flushPromises();
   finish({ data: { ...state(), sourceKey: 'must-not-leak' } });
   await flushPromises();
-  expect(wrapper.find('input[type=file]').exists()).toBe(false);
+  expect(wrapper.findComponent(ImportUploadDialog).exists()).toBe(false);
   expect(
     wrapper.findComponent({ name: 'ImportPolicy' }).props('sourceKey')
   ).toBe('synthetic');
@@ -118,11 +120,9 @@ it('shows upload failure without presenting a confirmed batch', async () => {
   api.previewImport.mockRejectedValue({ response: { status: 409 } });
   const wrapper = render();
   await flushPromises();
-  Object.defineProperty(wrapper.find('input[type=file]').element, 'files', {
-    value: [new File(['synthetic'], 'test.csv')],
-  });
-  await wrapper.find('input[type=file]').trigger('change');
-  await wrapper.find('form').trigger('submit');
+  wrapper
+    .findComponent(ImportUploadDialog)
+    .vm.$emit('upload', new File(['synthetic'], 'test.csv'));
   await flushPromises();
   expect(wrapper.find('[role=alert]').text()).toBe(
     'K_PROMOTORA.IMPORTS.INVALID'

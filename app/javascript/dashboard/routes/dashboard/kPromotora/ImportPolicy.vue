@@ -1,6 +1,8 @@
 <script setup>
 import { reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import Input from 'dashboard/components-next/input/Input.vue';
+import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import HubCommandSubmission from './HubCommandSubmission.vue';
 
@@ -49,52 +51,45 @@ function review() {
       {{ t('K_PROMOTORA.IMPORTS.POLICY_HELP') }}
     </p>
     <form v-if="!command" class="flex flex-col gap-3" @submit.prevent="review">
-      <label class="text-sm text-n-slate-12"
-        ><span> {{ t('K_PROMOTORA.IMPORTS.DAILY_LIMIT') }}</span
-        ><input
-          v-model.number="draft.dailyLeadLimit"
+      <div class="grid gap-4 sm:grid-cols-2">
+        <Input
+          v-model="draft.dailyLeadLimit"
           type="number"
-          required
           min="1"
           max="1000"
           step="1"
-          :disabled="!canEdit"
-      /></label>
-      <label class="text-sm text-n-slate-12"
-        ><span> {{ t('K_PROMOTORA.IMPORTS.MAX_AGE') }}</span
-        ><input
-          v-model.number="draft.maxAgeHours"
-          type="number"
           required
+          :disabled="!canEdit"
+          :label="t('K_PROMOTORA.IMPORTS.DAILY_LIMIT')"
+        />
+        <Input
+          v-model="draft.maxAgeHours"
+          type="number"
           min="1"
           max="2160"
           step="1"
-          :disabled="!canEdit"
-      /></label>
-      <label class="flex items-center gap-2 text-sm text-n-slate-12"
-        ><input
-          v-model="draft.allowUnknownConsent"
-          type="checkbox"
-          :disabled="!canEdit"
-        /><span>
-          {{ t('K_PROMOTORA.IMPORTS.DECLARED_CONSENT') }}
-        </span></label
-      >
-      <div v-if="canEdit" class="flex flex-col gap-2">
-        <label for="csv-policy-reason" class="text-sm text-n-slate-12">
-          {{ t('K_PROMOTORA.COMMAND.REASON') }}
-        </label>
-        <input
-          id="csv-policy-reason"
-          v-model="reason"
-          type="text"
-          autocomplete="off"
           required
-          maxlength="500"
+          :disabled="!canEdit"
+          :label="t('K_PROMOTORA.IMPORTS.MAX_AGE')"
         />
       </div>
+      <label class="flex items-center gap-2 text-sm text-n-slate-12">
+        <Checkbox v-model="draft.allowUnknownConsent" :disabled="!canEdit" />
+        <span>{{ t('K_PROMOTORA.IMPORTS.DECLARED_CONSENT') }}</span>
+      </label>
+      <Input
+        v-if="canEdit"
+        id="csv-policy-reason"
+        v-model="reason"
+        autocomplete="off"
+        required
+        maxlength="500"
+        :label="t('K_PROMOTORA.COMMAND.REASON')"
+      />
       <Button
         v-if="canEdit"
+        class="self-start shrink-0"
+        size="sm"
         type="submit"
         :label="t('K_PROMOTORA.IMPORTS.REVIEW_POLICY')"
         :disabled="!reason.trim()"
@@ -109,6 +104,8 @@ function review() {
     />
     <Button
       v-if="command"
+      class="self-start shrink-0"
+      size="sm"
       :label="t('K_PROMOTORA.IMPORTS.CANCEL_REVIEW')"
       @click="command = null"
     />

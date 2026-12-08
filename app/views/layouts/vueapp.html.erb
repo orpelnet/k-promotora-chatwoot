@@ -2,7 +2,7 @@
 <html>
   <head>
     <title>
-      <%= ENV.fetch('K_PROMOTORA_BRANDING_ENABLED', 'false') == 'true' ? 'Sac K Promotora' : @global_config['INSTALLATION_NAME'] %>
+      <%= ENV.fetch('K_PROMOTORA_BRANDING_ENABLED', 'false') == 'true' ? 'Admin K Promotora' : @global_config['INSTALLATION_NAME'] %>
     </title>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, user-scalable=0"/>
     <% unless ChatwootApp.chatwoot_cloud? %>
@@ -42,6 +42,7 @@
     <%= csrf_meta_tags %>
     <script>
       window.chatwootConfig = {
+        kPromotoraBrandingEnabled: <%= ENV.fetch('K_PROMOTORA_BRANDING_ENABLED', 'false') == 'true' %>,
         hostURL: '<%= ENV.fetch('FRONTEND_URL', '') %>',
         helpCenterURL: '<%= ENV.fetch('HELPCENTER_URL', '') %>',
         fbAppId: '<%= @global_config['FB_APP_ID'] %>',

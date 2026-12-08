@@ -1,5 +1,11 @@
 export const marketingSections = [
   {
+    key: 'AGENT',
+    value: 'k_promotora_captain',
+    icon: 'i-lucide-bot',
+    params: {},
+  },
+  {
     key: 'ADS',
     value: 'k_promotora_workspace',
     icon: 'i-lucide-megaphone',

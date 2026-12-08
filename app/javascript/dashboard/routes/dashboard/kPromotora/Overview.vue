@@ -3,6 +3,7 @@ import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import api from 'dashboard/api/kPromotora';
+import Select from 'dashboard/components-next/select/Select.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 
@@ -42,12 +43,12 @@ watch([() => route.params.accountId, days], load, { immediate: true });
 </script>
 
 <template>
-  <section class="flex flex-col w-full h-full overflow-auto bg-n-background">
+  <section class="flex flex-col w-full h-full overflow-auto bg-n-surface-1">
     <header
       class="flex flex-wrap items-center justify-between gap-4 px-8 py-6 border-b border-n-weak"
     >
       <div>
-        <h1 class="text-xl font-medium text-n-slate-12">
+        <h1 class="text-heading-1 text-n-slate-12">
           {{ t('K_PROMOTORA.TITLE') }}
         </h1>
         <p class="text-sm text-n-slate-11">{{ t('K_PROMOTORA.READ_ONLY') }}</p>
@@ -56,16 +57,19 @@ watch([() => route.params.accountId, days], load, { immediate: true });
         <label class="text-sm text-n-slate-11" for="kp-period">{{
           t('K_PROMOTORA.PERIOD')
         }}</label>
-        <select id="kp-period" v-model="days" class="!mb-0 !w-auto">
-          <option
-            v-for="period in ['7', '30', '90']"
-            :key="period"
-            :value="period"
-          >
-            {{ t('K_PROMOTORA.DAYS', { days: period }) }}
-          </option>
-        </select>
+        <Select
+          id="kp-period"
+          v-model="days"
+          :aria-label="t('K_PROMOTORA.PERIOD')"
+          :options="
+            ['7', '30', '90'].map(value => ({
+              value,
+              label: t('K_PROMOTORA.DAYS', { days: value }),
+            }))
+          "
+        />
         <Button
+          size="sm"
           :label="t('K_PROMOTORA.REFRESH')"
           icon="i-lucide-refresh-cw"
           :disabled="loading"

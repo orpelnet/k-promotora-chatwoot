@@ -3,6 +3,8 @@ import { computed, ref, watch, onBeforeUnmount } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import api from 'dashboard/api/kPromotora';
+import Input from 'dashboard/components-next/input/Input.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import { useKPromotoraAccess } from 'dashboard/composables/useKPromotoraAccess';
 import HubCommandSubmission from './HubCommandSubmission.vue';
@@ -127,14 +129,18 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="flex h-full min-h-0 flex-1 flex-col gap-4 overflow-auto p-6">
-    <h1 class="text-xl font-medium text-n-slate-12">
+  <section
+    class="flex h-full min-h-0 min-w-0 w-full flex-1 flex-col gap-4 overflow-y-auto bg-n-surface-1 p-6 lg:p-8"
+  >
+    <h1 class="text-heading-1 text-n-slate-12">
       {{ t('K_PROMOTORA.META.TITLE') }}
     </h1>
     <p class="text-sm text-n-slate-11">
       {{ t('K_PROMOTORA.META.CONNECTION_HELP') }}
     </p>
     <Button
+      class="self-start shrink-0"
+      size="sm"
       :label="t('K_PROMOTORA.META.REFRESH')"
       :disabled="busy"
       @click="load"
@@ -163,67 +169,69 @@ onBeforeUnmount(() => {
         {{ t('K_PROMOTORA.META.WRITES_OFF') }}
       </p>
       <form
-        class="flex flex-col gap-3 max-w-2xl"
+        class="grid gap-4 md:grid-cols-2"
         autocomplete="off"
         @submit.prevent="prepare('configure')"
       >
-        <label
+        <Input
           v-for="field in fields"
           :key="field"
-          class="flex flex-col gap-1 text-sm text-n-slate-12"
-        >
-          {{ t(`K_PROMOTORA.META.FIELDS.${field}`) }}
-          <input
-            v-model="form[field]"
-            :name="field"
+          v-model="form[field]"
+          :name="field"
+          :label="t(`K_PROMOTORA.META.FIELDS.${field}`)"
+          :disabled="editingDisabled"
+          :required="field !== 'instagram'"
+          :maxlength="field === 'budgetCap' ? 13 : 30"
+        />
+        <div class="flex flex-col gap-2">
+          <label for="meta-category" class="text-heading-3 text-n-slate-12">{{
+            t('K_PROMOTORA.META.FIELDS.category')
+          }}</label>
+          <Select
+            id="meta-category"
+            v-model="form.category"
             :disabled="editingDisabled"
-            :required="field !== 'instagram'"
-            :maxlength="field === 'budgetCap' ? 13 : 30"
+            :aria-label="t('K_PROMOTORA.META.FIELDS.category')"
+            :options="[
+              {
+                value: 'FINANCIAL_PRODUCTS_SERVICES',
+                label: t('K_PROMOTORA.META.FINANCIAL'),
+              },
+              { value: 'NONE', label: t('K_PROMOTORA.META.NO_CATEGORY') },
+            ]"
           />
-        </label>
-        <label class="flex flex-col gap-1 text-sm text-n-slate-12"
-          >{{ t('K_PROMOTORA.META.FIELDS.category') }}
-          <select v-model="form.category" :disabled="editingDisabled">
-            <option value="FINANCIAL_PRODUCTS_SERVICES">
-              {{ t('K_PROMOTORA.META.FINANCIAL') }}
-            </option>
-            <option value="NONE">
-              {{ t('K_PROMOTORA.META.NO_CATEGORY') }}
-            </option>
-          </select>
-        </label>
-        <label class="flex flex-col gap-1 text-sm text-n-slate-12"
-          >{{ t('K_PROMOTORA.META.FIELDS.apiVersion')
-          }}<input
-            v-model="form.apiVersion"
-            :disabled="editingDisabled"
-            pattern="v[0-9]+\.0"
-            maxlength="8"
-            required
-        /></label>
-        <label class="flex flex-col gap-1 text-sm text-n-slate-12"
-          >{{ t('K_PROMOTORA.META.TOKEN')
-          }}<input
-            v-model="token"
-            name="meta-token"
-            type="password"
-            autocomplete="new-password"
-            maxlength="4096"
-            :disabled="editingDisabled"
-            :placeholder="
-              t(
-                state.connection
-                  ? 'K_PROMOTORA.META.KEEP_TOKEN'
-                  : 'K_PROMOTORA.META.NEW_TOKEN'
-              )
-            "
-            :required="!state.connection"
-        /></label>
-        <p class="text-sm text-n-slate-11">
-          {{ t('K_PROMOTORA.META.TOKEN_HELP') }}
-        </p>
+        </div>
+        <Input
+          v-model="form.apiVersion"
+          :label="t('K_PROMOTORA.META.FIELDS.apiVersion')"
+          :disabled="editingDisabled"
+          pattern="v[0-9]+\.0"
+          maxlength="8"
+          required
+        />
+        <Input
+          v-model="token"
+          class="md:col-span-2"
+          name="meta-token"
+          type="password"
+          autocomplete="new-password"
+          maxlength="4096"
+          :label="t('K_PROMOTORA.META.TOKEN')"
+          :message="t('K_PROMOTORA.META.TOKEN_HELP')"
+          :disabled="editingDisabled"
+          :placeholder="
+            t(
+              state.connection
+                ? 'K_PROMOTORA.META.KEEP_TOKEN'
+                : 'K_PROMOTORA.META.NEW_TOKEN'
+            )
+          "
+          :required="!state.connection"
+        />
         <Button
           v-if="canChangeNative('marketing:configure')"
+          class="self-start shrink-0"
+          size="sm"
           type="submit"
           :disabled="editingDisabled"
           :label="t('K_PROMOTORA.META.SAVE')"
@@ -231,6 +239,8 @@ onBeforeUnmount(() => {
       </form>
       <Button
         v-if="state.connection && canChangeNative('marketing:configure')"
+        class="self-start shrink-0"
+        size="sm"
         :disabled="busy || Boolean(command) || pendingEdits"
         :label="t('K_PROMOTORA.META.VALIDATE')"
         @click="prepare('validate')"
@@ -238,6 +248,8 @@ onBeforeUnmount(() => {
     </template>
     <Button
       v-if="command"
+      class="self-start shrink-0"
+      size="sm"
       :label="t('K_PROMOTORA.META.EDIT_SETTINGS')"
       @click="command = null"
     />

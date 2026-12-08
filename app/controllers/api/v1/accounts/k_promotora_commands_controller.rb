@@ -35,7 +35,7 @@ class Api::V1::Accounts::KPromotoraCommandsController < Api::V1::Accounts::BaseC
   def command_params
     params.require(:command).permit(:id, :action, :target, :baseRevision, :reason, payload: [
                                       :draftId, :code, :name, :kind, :partner, :product, :account, :adapter, :credentialRef,
-                                      :externalProductCode, :financier, :enabled, :scope,
+                                      :externalProductCode, :financier, :enabled, :scope, :mode,
                                       :baseBatchId, :reviewDigest, :baseVersion, :dailyLeadLimit, :maxAgeHours, :allowUnknownConsent,
                                       { bindings: [], source: [:reference, :observedAt, :expiresAt],
                                         rules: [:id, :name, :enabled, :field, :stage, :operator, :min, :max, :value, { value: [] }] }

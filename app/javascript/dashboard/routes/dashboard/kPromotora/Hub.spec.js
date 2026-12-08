@@ -5,7 +5,11 @@ import api from 'dashboard/api/kPromotora';
 
 const route = reactive({ params: { accountId: '1' } });
 vi.mock('dashboard/composables/useKPromotoraAccess', () => ({
-  useKPromotoraAccess: () => ({ canConfigureHub: false, canPublishHub: false }),
+  useKPromotoraAccess: () => ({
+    canConfigureHub: false,
+    canPublishHub: false,
+    canUseNative: () => false,
+  }),
 }));
 vi.mock('vue-router', () => ({ useRoute: () => route }));
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: key => key }) }));

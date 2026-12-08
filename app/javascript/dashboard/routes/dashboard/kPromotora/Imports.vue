@@ -7,6 +7,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import { useKPromotoraAccess } from 'dashboard/composables/useKPromotoraAccess';
 import ImportBatch from './ImportBatch.vue';
 import ImportPolicy from './ImportPolicy.vue';
+import ImportUploadDialog from './ImportUploadDialog.vue';
 
 const route = useRoute();
 const { t } = useI18n();
@@ -14,10 +15,9 @@ const { canUploadImports, canConfirmImports, canSetImportPolicy } =
   useKPromotoraAccess();
 const state = ref(null);
 const batch = ref(null);
-const file = ref(null);
+const showUpload = ref(false);
 const busy = ref(false);
 const error = ref('');
-const MAX_BYTES = 10 * 1024 * 1024;
 let version = 0;
 function failureMessage(failure) {
   if (failure.response?.status === 403) return 'K_PROMOTORA.FORBIDDEN';
@@ -32,7 +32,7 @@ async function load() {
   busy.value = true;
   state.value = null;
   batch.value = null;
-  file.value = null;
+  showUpload.value = false;
   error.value = '';
   try {
     const { data } = await api.imports(accountId);
@@ -58,12 +58,8 @@ async function openBatch(id) {
     if (current === version) busy.value = false;
   }
 }
-async function upload() {
-  if (busy.value || !file.value) return;
-  if (file.value.size > MAX_BYTES) {
-    error.value = 'K_PROMOTORA.IMPORTS.TOO_LARGE';
-    return;
-  }
+async function upload(file) {
+  if (busy.value || !file) return;
   version += 1;
   const current = version;
   const accountId = route.params.accountId;
@@ -71,10 +67,10 @@ async function upload() {
   batch.value = null;
   error.value = '';
   try {
-    const { data } = await api.previewImport(accountId, file.value);
+    const { data } = await api.previewImport(accountId, file);
     if (current !== version) return;
     batch.value = data;
-    file.value = null;
+    showUpload.value = false;
     const history = await api.imports(accountId);
     if (current === version) state.value = history.data;
   } catch (failure) {
@@ -86,21 +82,37 @@ async function upload() {
 watch(() => route.params.accountId, load, { immediate: true });
 onBeforeUnmount(() => {
   version += 1;
-  file.value = null;
+  showUpload.value = false;
 });
 </script>
 
 <template>
-  <section class="flex flex-col gap-5 p-6 bg-n-background overflow-auto">
+  <section
+    class="flex h-full min-w-0 w-full flex-1 flex-col gap-5 overflow-y-auto bg-n-surface-1 p-6 lg:p-8"
+  >
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <h1 class="text-xl font-medium text-n-slate-12">
+      <h1 class="text-heading-1 text-n-slate-12">
         {{ t('K_PROMOTORA.IMPORTS.TITLE') }}
       </h1>
-      <Button
-        :label="t('K_PROMOTORA.REFRESH')"
-        :disabled="busy"
-        @click="load"
-      />
+      <div class="flex items-center gap-2">
+        <Button
+          size="sm"
+          variant="faded"
+          color="slate"
+          icon="i-lucide-refresh-cw"
+          :label="t('K_PROMOTORA.REFRESH')"
+          :disabled="busy"
+          @click="load"
+        />
+        <Button
+          v-if="state?.enabled && canUploadImports"
+          size="sm"
+          icon="i-lucide-plus"
+          :label="t('K_PROMOTORA.IMPORTS.NEW')"
+          :disabled="busy"
+          @click="showUpload = true"
+        />
+      </div>
     </div>
     <p class="text-sm text-n-slate-11">{{ t('K_PROMOTORA.IMPORTS.HELP') }}</p>
     <p v-if="error" role="alert" class="text-sm text-n-ruby-11">
@@ -110,26 +122,13 @@ onBeforeUnmount(() => {
       {{ t('K_PROMOTORA.IMPORTS.LOADING') }}
     </p>
     <template v-if="state?.enabled">
-      <form
+      <ImportUploadDialog
         v-if="canUploadImports"
-        class="flex flex-wrap items-center gap-3"
-        @submit.prevent="upload"
-      >
-        <label class="text-sm text-n-slate-12"
-          ><span> {{ t('K_PROMOTORA.IMPORTS.FILE') }}</span
-          ><input
-            :key="`${route.params.accountId}:${batch?.id ?? ''}`"
-            type="file"
-            accept=".csv,text/csv"
-            :disabled="busy"
-            @change="file = $event.target.files[0]"
-        /></label>
-        <Button
-          type="submit"
-          :label="t('K_PROMOTORA.IMPORTS.VALIDATE')"
-          :disabled="busy || !file"
-        />
-      </form>
+        :show="showUpload"
+        :busy="busy"
+        @close="showUpload = false"
+        @upload="upload"
+      />
       <ImportBatch
         v-if="batch"
         :key="batch.id"

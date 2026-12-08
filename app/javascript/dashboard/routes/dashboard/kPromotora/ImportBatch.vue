@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import Input from 'dashboard/components-next/input/Input.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import HubCommandSubmission from './HubCommandSubmission.vue';
 
@@ -99,16 +100,16 @@ function review() {
       class="flex flex-col gap-3"
       @submit.prevent="review"
     >
-      <label class="text-sm text-n-slate-12"
-        ><span> {{ t('K_PROMOTORA.COMMAND.REASON') }}</span
-        ><input
-          v-model="reason"
-          type="text"
-          autocomplete="off"
-          required
-          maxlength="500"
-      /></label>
+      <Input
+        v-model="reason"
+        autocomplete="off"
+        required
+        maxlength="500"
+        :label="t('K_PROMOTORA.COMMAND.REASON')"
+      />
       <Button
+        class="self-start shrink-0"
+        size="sm"
         type="submit"
         :label="t('K_PROMOTORA.IMPORTS.REVIEW_CONFIRM')"
         :disabled="!reason.trim()"
@@ -123,6 +124,8 @@ function review() {
     />
     <Button
       v-if="command"
+      class="self-start shrink-0"
+      size="sm"
       :label="t('K_PROMOTORA.IMPORTS.CANCEL_REVIEW')"
       @click="command = null"
     />

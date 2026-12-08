@@ -1,7 +1,10 @@
 require 'base64'
 
 class KPromotora::WorkspaceClient < KPromotora::Client
-  RESOURCES = %w[leads recovery operations proposals adapters marketing core-campaigns content-studio efficiency message-authorizations].freeze
+  RESOURCES = %w[
+    eligibility presenca-connection leads recovery operations proposals adapters marketing
+    core-campaigns content-studio efficiency message-authorizations
+  ].freeze
 
   def index(resource, id = nil)
     raise InvalidFilter unless RESOURCES.include?(resource)

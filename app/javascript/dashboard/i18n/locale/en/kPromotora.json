@@ -31,7 +31,8 @@
         "products": "Products",
         "accounts": "Integration accounts",
         "bindings": "Partner products",
-        "motor": "Engine"
+        "motor": "Engine",
+        "eligibility": "Eligibility rules"
       },
       "NAME": "Name / request",
       "PARTNER_PRODUCT": "Partner / product",
@@ -52,8 +53,30 @@
         "created": "Proposal created",
         "ineligible": "Ineligible",
         "offered": "Offer available",
-        "submitting": "Creating proposal"
-      }
+        "submitting": "Creating proposal",
+        "awaiting_collection": "Awaiting collection",
+        "discovered": "Discovered",
+        "qualifying": "Qualifying",
+        "details_pending": "Details pending",
+        "requested": "Requested",
+        "submitted": "Submitted",
+        "homologated": "Homologated",
+        "requires_homologation": "Requires homologation",
+        "implemented": "Implemented",
+        "homologation_required": "Homologation required",
+        "DRAFT": "Draft",
+        "NEEDS_REVIEW": "Needs review",
+        "APPROVED": "Approved",
+        "CHANGES_REQUIRED": "Changes required",
+        "ARCHIVED": "Archived",
+        "NOT_CREATED": "Not created",
+        "CREATED_PAUSED": "Created paused",
+        "ACTIVE": "Active",
+        "PAUSED": "Paused",
+        "RECONCILIATION_REQUIRED": "Reconciliation required"
+      },
+      "ROUTING_HELP": "Partner and product pending labels route service through native automations. Existing assignments are preserved.",
+      "OPEN_AUTOMATIONS": "Configure service automations"
     },
     "COMMAND": {
       "ACCESS": "Financial operations · authorized changes",
@@ -269,7 +292,14 @@
         "preview": "Awaiting confirmation",
         "confirmed": "Imported",
         "expired": "Preview expired"
-      }
+      },
+      "NEW": "New lead import",
+      "UPLOAD_HELP": "Upload the operational lead CSV exported for K Promotora.",
+      "CHOOSE_FILE": "Click to upload or drag and drop",
+      "FILE_LIMIT": "CSV only · up to 10 MiB",
+      "REMOVE_FILE": "Remove file",
+      "INVALID_FILE": "Select a non-empty CSV file.",
+      "PREVIEW_NOTICE": "The next step validates the file and shows a preview. Publishing the batch requires a separate confirmation and does not start workers."
     },
     "WORKSPACE": {
       "TITLES": {
@@ -390,7 +420,7 @@
         "paid": "Paid credit"
       },
       "SPEND": "Observed ad spend (BRL)",
-      "PENDING": "AI generation, video, carousel and publication are not yet available in this view.",
+      "PENDING": "Use the content studio and the creative and publishing tabs to prepare this campaign.",
       "EMPTY": "No campaign drafts in this scope.",
       "WORKSPACE_HELP": "Create and review campaign drafts. Changes require identity confirmation.",
       "LAUNCHES": {
@@ -419,6 +449,30 @@
           "RECONCILE": "The previous generation has an uncertain result. Reconcile before trying again.",
           "REVIEW": "Review the draft or generation details before continuing."
         }
+      },
+      "REVIEW_STATES": {
+        "DRAFT": "Draft",
+        "NEEDS_REVIEW": "Needs review",
+        "APPROVED": "Approved",
+        "CHANGES_REQUIRED": "Changes required",
+        "ARCHIVED": "Archived",
+        "NOT_CREATED": "Not created",
+        "CREATED_PAUSED": "Created paused",
+        "ACTIVE": "Active",
+        "PAUSED": "Paused",
+        "RECONCILIATION_REQUIRED": "Reconciliation required"
+      },
+      "DELIVERY_STATES": {
+        "DRAFT": "Draft",
+        "NEEDS_REVIEW": "Needs review",
+        "APPROVED": "Approved",
+        "CHANGES_REQUIRED": "Changes required",
+        "ARCHIVED": "Archived",
+        "NOT_CREATED": "Not created",
+        "CREATED_PAUSED": "Created paused",
+        "ACTIVE": "Active",
+        "PAUSED": "Paused",
+        "RECONCILIATION_REQUIRED": "Reconciliation required"
       }
     },
     "CREATIVES": {
@@ -554,7 +608,8 @@
       "MESSAGES": "WhatsApp campaigns",
       "CORE": "SMS and email",
       "STUDIO": "Content and calendar",
-      "EFFICIENCY": "Efficiency"
+      "EFFICIENCY": "Efficiency",
+      "AGENT": "Captain"
     },
     "CORE": {
       "TITLE": "SMS and email campaigns",
@@ -683,6 +738,62 @@
       "SYNC": "Collect current Meta metrics",
       "AI": "Request AI recommendations",
       "DRAFT": "Create a new unapproved draft from this suggestion"
+    },
+    "PRESENCA": {
+      "TITLE": "Presença Bank integration",
+      "CONFIGURED": "Key configured · validation required",
+      "MISSING": "Credentials not configured yet",
+      "CONFIGURE": "Configure integration",
+      "ENDPOINT": "API endpoint",
+      "ACCOUNT": "Platform account identifier",
+      "API_KEY": "API key (X-Bank-API)",
+      "KEY_HELP": "The key stays protected on the server and will not be displayed again. Leave blank to keep the current key.",
+      "TENANT": "Tenant ID (when supplied by Presença)",
+      "HELP": "Saving requires identity confirmation. It does not test the API, validate the account or start processing. Workers load the key on their next authorized start."
+    },
+    "AGENT": {
+      "TITLE": "K Promotora Captain",
+      "MENU": "Captain",
+      "OVERVIEW": "Overview",
+      "HELP": "Our AI marketing agent: campaigns, content and product performance.",
+      "PREPARATION": "Autonomous operation is being prepared. Publishing and spending require validation and the investment policy.",
+      "CAMPAIGNS": "Campaigns",
+      "CAMPAIGNS_HELP": "Follow product drafts, strategy and publishing.",
+      "OPEN_CAMPAIGNS": "View campaigns",
+      "CONTENT": "Creative and content",
+      "CONTENT_HELP": "Prepare campaign images, video and calendar.",
+      "OPEN_CONTENT": "Open studio",
+      "RESULTS": "Results and CAC",
+      "RESULTS_HELP": "Track the funnel through payment and observed costs.",
+      "OPEN_RESULTS": "View results",
+      "SETTINGS": "Meta Ads integration",
+      "NO_LAUNCHES": "No agent launches have been prepared for this catalog yet."
+    },
+    "ELIGIBILITY": {
+      "TITLE": "Eligibility rules · Presença CLT",
+      "MENU": "Eligibility rules",
+      "HELP": "Existing engine criteria reused from the previous Admin.",
+      "REUSED": "Version {version} · {count} rules. This screen reads the same engine policy without copying or republishing criteria.",
+      "RULE": "Rule",
+      "SUPPLEMENTAL": "Additional Hub restrictions are published under Products and Partner products. They add to engine criteria and do not replace individual integration validation."
+    },
+    "PIVOT": {
+      "HELP": "One row per request and one column per partner. Each proposal keeps its own pipeline.",
+      "REQUEST": "Customer / request",
+      "SOLICITATION": "Request",
+      "PROPOSAL_ID": "Proposal {id}",
+      "PENDING_REVIEW": "Pending review",
+      "OBSERVED": "Updated: {date}",
+      "NOT_IN_PAGE": "Not submitted to this partner.",
+      "MODE": "Submission mode",
+      "PARALLEL": "Parallel · independent partner proposals",
+      "CASCADE": "Cascade · one partner at a time",
+      "SELECTED": "Proposal selected for contracting.",
+      "SELECTION_REQUIRED": "Select a proposal to allow signing. Other proposals retain their history.",
+      "SELECT_CONTRACT": "Select for contracting",
+      "OPEN_CONVERSATION": "Open conversation",
+      "OPEN_PROPOSALS": "Open proposal in the partner board",
+      "MORE_PROPOSALS": "This conversation has more than 1,000 linked records. Use the Proposals screen to review the remaining records."
     }
   }
 }

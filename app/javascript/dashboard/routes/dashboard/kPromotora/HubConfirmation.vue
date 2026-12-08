@@ -129,8 +129,8 @@ onBeforeUnmount(stop);
 </script>
 
 <template>
-  <section class="flex flex-col gap-5 p-8 bg-n-background overflow-auto">
-    <h1 class="text-xl font-medium text-n-slate-12">
+  <section class="flex flex-col gap-5 p-8 bg-n-surface-1 overflow-auto">
+    <h1 class="text-heading-1 text-n-slate-12">
       {{ t('K_PROMOTORA.COMMAND.REVIEW') }}
     </h1>
     <p role="status" class="text-sm text-n-slate-12">

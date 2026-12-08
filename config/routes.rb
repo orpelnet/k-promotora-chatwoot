@@ -83,6 +83,7 @@ Rails.application.routes.draw do
             post 'hub-confirmations', to: 'k_promotora_commands#confirm'
             post 'hub-confirmation-callback', to: 'k_promotora_commands#complete'
             get 'hub-commands/:id', to: 'k_promotora_commands#show'
+            post 'conversations/:conversation_id/attendance', to: 'k_promotora_attendance#create'
             get 'conversations/:conversation_id', action: :conversation, as: :conversation
             get 'conversations/:conversation_id/proposals/:operation_id', to: 'k_promotora_proposals#show'
             post 'conversations/:conversation_id/proposals/:operation_id/signature-checks', to: 'k_promotora_proposals#create'

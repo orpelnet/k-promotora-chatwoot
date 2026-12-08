@@ -5,6 +5,9 @@ import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import api from 'dashboard/api/kPromotora';
 import Button from 'dashboard/components-next/button/Button.vue';
+import Input from 'dashboard/components-next/input/Input.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
+import ProposalPivot from './ProposalPivot.vue';
 import WorkspaceEditor from './WorkspaceEditor.vue';
 import MetaCampaign from './MetaCampaign.vue';
 import MarketingLaunches from './MarketingLaunches.vue';
@@ -46,6 +49,26 @@ function failureKey(failure) {
     return 'K_PROMOTORA.WORKSPACE.CHANGED';
   return 'K_PROMOTORA.UNAVAILABLE';
 }
+async function open(id) {
+  requestVersion += 1;
+  const version = requestVersion;
+  busy.value = true;
+  error.value = '';
+  detail.value = null;
+  command.value = null;
+  try {
+    const { data } = await api.workspace(
+      route.params.accountId,
+      resource.value,
+      id
+    );
+    if (version === requestVersion) detail.value = data;
+  } catch (failure) {
+    if (version === requestVersion) error.value = failureKey(failure);
+  } finally {
+    if (version === requestVersion) busy.value = false;
+  }
+}
 async function load(after = null) {
   requestVersion += 1;
   const version = requestVersion;
@@ -73,26 +96,11 @@ async function load(after = null) {
     if (version !== requestVersion) return;
     state.value = data;
     if (resource.value === 'operations') detail.value = data;
-  } catch (failure) {
-    if (version === requestVersion) error.value = failureKey(failure);
-  } finally {
-    if (version === requestVersion) busy.value = false;
-  }
-}
-async function open(id) {
-  requestVersion += 1;
-  const version = requestVersion;
-  busy.value = true;
-  error.value = '';
-  detail.value = null;
-  command.value = null;
-  try {
-    const { data } = await api.workspace(
-      route.params.accountId,
-      resource.value,
-      id
-    );
-    if (version === requestVersion) detail.value = data;
+    let target = null;
+    if (resource.value === 'marketing') target = route.query?.campaign;
+    if (resource.value === 'proposals') target = route.query?.proposal;
+    if (typeof target === 'string' && /^[a-f0-9-]{36}$/i.test(target))
+      await open(target);
   } catch (failure) {
     if (version === requestVersion) error.value = failureKey(failure);
   } finally {
@@ -133,7 +141,12 @@ function newMarketingDraft() {
   };
 }
 watch(
-  [() => route.params.accountId, resource],
+  [
+    () => route.params.accountId,
+    resource,
+    () => route.query?.proposal,
+    () => route.query?.campaign,
+  ],
   () => {
     query.value = '';
     product.value = '';
@@ -149,13 +162,17 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="flex flex-col gap-5 overflow-auto bg-n-background p-6">
+  <section
+    class="flex h-full min-w-0 w-full flex-1 flex-col gap-5 overflow-y-auto bg-n-surface-1 p-6 lg:p-8"
+  >
     <MarketingNavigation v-if="resource === 'marketing'" />
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <h1 class="text-xl font-medium text-n-slate-12">
+      <h1 class="text-heading-1 text-n-slate-12">
         {{ t(`K_PROMOTORA.WORKSPACE.TITLES.${resource}`) }}
       </h1>
       <Button
+        class="shrink-0"
+        size="sm"
         :disabled="busy"
         :label="t('K_PROMOTORA.REFRESH')"
         @click="load()"
@@ -175,35 +192,38 @@ onBeforeUnmount(() => {
       class="flex flex-wrap items-end gap-3"
       @submit.prevent="load()"
     >
-      <div class="flex flex-col gap-1">
-        <label for="native-search" class="text-sm text-n-slate-12">{{
+      <Input
+        id="native-search"
+        v-model="query"
+        class="w-full sm:max-w-sm"
+        type="search"
+        autocomplete="off"
+        maxlength="100"
+        :label="
           t(
             resource !== 'proposals'
               ? 'K_PROMOTORA.WORKSPACE.SEARCH'
               : 'K_PROMOTORA.WORKSPACE.STATUS_FILTER'
           )
-        }}</label
-        ><input
-          id="native-search"
-          v-model="query"
-          type="search"
-          autocomplete="off"
-          maxlength="100"
-          :disabled="busy"
-        />
-      </div>
-      <select
+        "
+        :disabled="busy"
+      />
+      <Select
         v-if="['proposals', 'marketing'].includes(resource)"
         v-model="product"
         :aria-label="t('K_PROMOTORA.PRODUCT')"
+        :options="[
+          { value: '', label: t('K_PROMOTORA.WORKSPACE.ALL_PRODUCTS') },
+          ...productChoices.map(value => ({
+            value,
+            label: value.toUpperCase(),
+          })),
+        ]"
         :disabled="busy"
-      >
-        <option value="">{{ t('K_PROMOTORA.WORKSPACE.ALL_PRODUCTS') }}</option>
-        <option v-for="value in productChoices" :key="value" :value="value">
-          {{ value.toUpperCase() }}
-        </option>
-      </select>
+      />
       <Button
+        class="self-end shrink-0"
+        size="sm"
         type="submit"
         :disabled="busy"
         :label="t('K_PROMOTORA.WORKSPACE.SEARCH')"
@@ -236,8 +256,14 @@ onBeforeUnmount(() => {
           )
         }}
       </p>
+      <ProposalPivot
+        v-if="resource === 'proposals' && records.length"
+        :proposals="records"
+        :busy="busy"
+        @open="open"
+      />
       <div
-        v-if="records.length"
+        v-else-if="records.length"
         class="overflow-x-auto rounded-xl border border-n-weak"
       >
         <table class="w-full text-sm text-n-slate-12">
@@ -265,11 +291,17 @@ onBeforeUnmount(() => {
                 </p>
               </td>
               <td class="p-3">
-                {{ row.state ?? row.status ?? row.availability }}
+                {{
+                  t(
+                    `K_PROMOTORA.HUB.STATES.${row.state ?? row.status ?? row.availability}`
+                  )
+                }}
               </td>
               <td class="p-3">
                 <Button
                   v-if="resource !== 'adapters' || row.kind === 'account'"
+                  class="self-start shrink-0"
+                  size="sm"
                   :disabled="busy"
                   :label="t('K_PROMOTORA.WORKSPACE.OPEN')"
                   @click="open(row.id)"
@@ -281,6 +313,8 @@ onBeforeUnmount(() => {
       </div>
       <Button
         v-if="state.next"
+        class="self-start shrink-0"
+        size="sm"
         :disabled="busy"
         :label="t('K_PROMOTORA.HUB.NEXT')"
         @click="load(state.next)"
@@ -318,6 +352,8 @@ onBeforeUnmount(() => {
         state?.enabled &&
         canChangeNative('marketing:edit')
       "
+      class="self-start shrink-0"
+      size="sm"
       :disabled="busy || Boolean(command)"
       :label="t('K_PROMOTORA.MARKETING.NEW')"
       @click="newMarketingDraft"
@@ -358,6 +394,19 @@ onBeforeUnmount(() => {
       :disabled="busy || Boolean(command)"
       @review="prepare"
     />
+    <RouterLink
+      v-if="resource === 'proposals' && detail?.conversation_id"
+      :to="{
+        name: 'inbox_conversation',
+        params: {
+          accountId: route.params.accountId,
+          conversation_id: detail.conversation_id,
+        },
+      }"
+      class="self-start text-sm text-n-blue-11"
+    >
+      {{ t('K_PROMOTORA.PIVOT.OPEN_CONVERSATION') }}
+    </RouterLink>
     <WorkspaceEditor
       v-if="detail && resource !== 'marketing'"
       :key="`${resource}:${detail.id ?? detail.revision}`"
@@ -376,6 +425,8 @@ onBeforeUnmount(() => {
     />
     <Button
       v-if="command"
+      class="self-start shrink-0"
+      size="sm"
       :label="t('K_PROMOTORA.IMPORTS.CANCEL_REVIEW')"
       @click="command = null"
     />

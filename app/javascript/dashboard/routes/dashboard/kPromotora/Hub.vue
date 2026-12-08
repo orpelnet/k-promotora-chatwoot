@@ -4,15 +4,18 @@ import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import api from 'dashboard/api/kPromotora';
 import Button from 'dashboard/components-next/button/Button.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import { useKPromotoraAccess } from 'dashboard/composables/useKPromotoraAccess';
+import EligibilityRules from './EligibilityRules.vue';
+import PresencaIntegration from './PresencaIntegration.vue';
 import HubCatalogEditor from './HubCatalogEditor.vue';
 import HubRecordActions from './HubRecordActions.vue';
 import HubPolicyEditor from './HubPolicyEditor.vue';
 
 const route = useRoute();
 const { t, locale } = useI18n();
-const { canConfigureHub, canPublishHub } = useKPromotoraAccess();
+const { canConfigureHub, canPublishHub, canUseNative } = useKPromotoraAccess();
 const editor = ref(null);
 const policy = ref(null);
 const kind = ref('partners');
@@ -21,10 +24,23 @@ const next = ref(null);
 const environment = ref('');
 const loading = ref(false);
 const error = ref('');
-const kinds = ['partners', 'products', 'accounts', 'bindings', 'motor'];
+const kinds = [
+  'partners',
+  'products',
+  'accounts',
+  'bindings',
+  'eligibility',
+  'motor',
+];
 let requestVersion = 0;
 
 async function load(after = null) {
+  if (kind.value === 'eligibility') {
+    requestVersion += 1;
+    loading.value = false;
+    error.value = '';
+    return;
+  }
   requestVersion += 1;
   const version = requestVersion;
   loading.value = true;
@@ -91,12 +107,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="flex flex-col w-full h-full overflow-auto bg-n-background">
+  <section class="flex flex-col w-full h-full overflow-auto bg-n-surface-1">
     <header
-      class="flex flex-wrap items-center justify-between gap-4 px-8 py-6 border-b border-n-weak"
+      class="flex flex-wrap items-center justify-between gap-4 px-8 pt-6 pb-4"
     >
       <div>
-        <h1 class="text-xl font-medium text-n-slate-12">
+        <h1 class="text-heading-1 text-n-slate-12">
           {{ t('K_PROMOTORA.HUB.TITLE') }}
         </h1>
         <p class="text-sm text-n-slate-11">
@@ -109,19 +125,49 @@ onBeforeUnmount(() => {
           }}
         </p>
       </div>
-      <Button
-        :label="t('K_PROMOTORA.REFRESH')"
-        icon="i-lucide-refresh-cw"
-        :disabled="loading"
-        @click="load()"
-      />
+      <div class="flex flex-wrap items-center gap-2">
+        <Button
+          size="sm"
+          variant="faded"
+          color="slate"
+          icon="i-lucide-list-checks"
+          :label="t('K_PROMOTORA.ELIGIBILITY.MENU')"
+          @click="kind = 'eligibility'"
+        />
+        <Button
+          class="shrink-0"
+          size="sm"
+          :label="t('K_PROMOTORA.REFRESH')"
+          icon="i-lucide-refresh-cw"
+          :disabled="loading"
+          @click="load()"
+        />
+        <Button
+          v-if="canConfigureHub && !['motor', 'eligibility'].includes(kind)"
+          class="shrink-0"
+          size="sm"
+          :label="t('K_PROMOTORA.COMMAND.NEW')"
+          icon="i-lucide-plus"
+          @click="edit()"
+        />
+      </div>
     </header>
-    <div class="flex flex-col gap-6 p-8">
-      <Button
-        v-if="canConfigureHub && kind !== 'motor'"
-        :label="t('K_PROMOTORA.COMMAND.NEW')"
-        icon="i-lucide-plus"
-        @click="edit()"
+    <div class="flex flex-col gap-6 px-8 pb-8">
+      <div class="flex flex-wrap items-center gap-2 text-sm text-n-slate-11">
+        <span>{{ t('K_PROMOTORA.HUB.ROUTING_HELP') }}</span>
+        <RouterLink
+          :to="{
+            name: 'automation_list',
+            params: { accountId: route.params.accountId },
+          }"
+          class="text-n-blue-11"
+        >
+          {{ t('K_PROMOTORA.HUB.OPEN_AUTOMATIONS') }}
+        </RouterLink>
+      </div>
+      <PresencaIntegration
+        v-if="kind === 'partners' && canUseNative('integrations:read')"
+        :account-id="String(route.params.accountId)"
       />
       <HubPolicyEditor
         v-if="policy"
@@ -145,17 +191,23 @@ onBeforeUnmount(() => {
         <label for="kp-hub-kind" class="text-sm text-n-slate-11">{{
           t('K_PROMOTORA.HUB.COLLECTION')
         }}</label>
-        <select id="kp-hub-kind" v-model="kind" class="!mb-0 !w-auto">
-          <option
-            v-for="collection in kinds"
-            :key="collection"
-            :value="collection"
-          >
-            {{ t(`K_PROMOTORA.HUB.COLLECTIONS.${collection}`) }}
-          </option>
-        </select>
+        <Select
+          id="kp-hub-kind"
+          v-model="kind"
+          :aria-label="t('K_PROMOTORA.HUB.COLLECTION')"
+          :options="
+            kinds.map(value => ({
+              value,
+              label: t(`K_PROMOTORA.HUB.COLLECTIONS.${value}`),
+            }))
+          "
+        />
       </div>
-      <Spinner v-if="loading" />
+      <EligibilityRules
+        v-if="kind === 'eligibility'"
+        :account-id="String(route.params.accountId)"
+      />
+      <Spinner v-else-if="loading" />
       <p v-else-if="error" role="alert" class="text-n-ruby-11">
         {{ t(error) }}
       </p>
@@ -294,6 +346,8 @@ onBeforeUnmount(() => {
         </div>
         <Button
           v-if="next"
+          class="shrink-0"
+          size="sm"
           :label="t('K_PROMOTORA.HUB.NEXT')"
           :disabled="loading"
           @click="load(next)"

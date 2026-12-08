@@ -163,6 +163,9 @@ onBeforeUnmount(() => {
           })
         }}
       </p>
+      <p v-if="detail.hasPending" class="mt-2 text-n-amber-11">
+        {{ t('K_PROMOTORA.PIVOT.PENDING_REVIEW') }}
+      </p>
       <dl class="mt-2 grid grid-cols-2 gap-2">
         <dt>{{ t('K_PROMOTORA.STATE') }}</dt>
         <dd>{{ detail.status || t('K_PROMOTORA.NO_DATA') }}</dd>

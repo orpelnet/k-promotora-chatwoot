@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_07_215406) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_08_003500) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1455,6 +1455,22 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_07_215406) do
     t.jsonb "settings", default: {}
   end
 
+  create_table "k_promotora_attendance_receipts", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "conversation_id", null: false
+    t.uuid "operation_id", null: false
+    t.bigint "revision", null: false
+    t.string "partner", null: false
+    t.string "product", null: false
+    t.boolean "pending", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "operation_id"], name: "index_kp_attendance_operation", unique: true
+    t.index ["account_id"], name: "index_k_promotora_attendance_receipts_on_account_id"
+    t.index ["conversation_id"], name: "index_k_promotora_attendance_receipts_on_conversation_id"
+    t.check_constraint "revision > 0", name: "kp_attendance_revision_positive"
+  end
+
   create_table "k_promotora_campaign_deliveries", force: :cascade do |t|
     t.uuid "plan_id", null: false
     t.bigint "contact_id", null: false
@@ -1963,6 +1979,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_07_215406) do
   add_foreign_key "inboxes", "portals"
   add_foreign_key "shopify_custom_apps", "accounts"
   add_foreign_key "user_sessions", "users"
+  add_foreign_key "k_promotora_attendance_receipts", "accounts", on_delete: :cascade
+  add_foreign_key "k_promotora_attendance_receipts", "conversations", on_delete: :cascade
+
   create_trigger("accounts_after_insert_row_tr", :generated => true, :compatibility => 1).
       on("accounts").
       after(:insert).

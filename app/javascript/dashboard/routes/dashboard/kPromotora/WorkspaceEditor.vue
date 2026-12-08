@@ -1,6 +1,9 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import Input from 'dashboard/components-next/input/Input.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
+import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import { useKPromotoraAccess } from 'dashboard/composables/useKPromotoraAccess';
 
@@ -180,12 +183,10 @@ function operation() {
       </p>
       <form class="grid gap-3 md:grid-cols-2" @submit.prevent="save">
         <div v-for="path in fieldNames" :key="path" class="flex flex-col gap-1">
-          <label :for="`native-${path}`" class="text-sm text-n-slate-12">{{
-            t(`K_PROMOTORA.WORKSPACE.FIELDS.${path.replace('.', '_')}`)
-          }}</label>
-          <input
+          <Input
             :id="`native-${path}`"
             v-model="fields[path]"
+            :label="t(`K_PROMOTORA.WORKSPACE.FIELDS.${path.replace('.', '_')}`)"
             type="text"
             autocomplete="off"
             maxlength="160"
@@ -194,6 +195,8 @@ function operation() {
         </div>
         <Button
           v-if="canEdit"
+          size="sm"
+          class="self-start justify-self-start"
           type="submit"
           :disabled="reason.trim().length < 10"
           :label="t('K_PROMOTORA.WORKSPACE.REVIEW_SAVE')"
@@ -205,6 +208,8 @@ function operation() {
           canChangeNative('recovery:submit') &&
           !detail.submitted
         "
+        size="sm"
+        class="self-start justify-self-start"
         :disabled="disabled || reason.trim().length < 10"
         :label="t('K_PROMOTORA.WORKSPACE.REQUEST_SUBMIT')"
         @click="requestSubmit"
@@ -215,35 +220,40 @@ function operation() {
         <label for="native-action" class="text-sm text-n-slate-12">{{
           t('K_PROMOTORA.WORKSPACE.ACTION')
         }}</label>
-        <select id="native-action" v-model="action" :disabled="disabled">
-          <option
-            v-for="value in [
+        <Select
+          id="native-action"
+          v-model="action"
+          :disabled="disabled"
+          :aria-label="t('K_PROMOTORA.WORKSPACE.ACTION')"
+          :options="
+            [
               'stop',
               'clean',
               'configure',
               ...(detail.startAllowed ? ['start', 'restart'] : []),
-            ]"
-            :key="value"
-            :value="value"
-          >
-            {{ t(`K_PROMOTORA.WORKSPACE.ACTIONS.${value}`) }}
-          </option>
-        </select>
+            ].map(value => ({
+              value,
+              label: t(`K_PROMOTORA.WORKSPACE.ACTIONS.${value}`),
+            }))
+          "
+        />
         <label
           v-if="['stop', 'start', 'restart'].includes(action)"
           for="native-target"
           class="text-sm text-n-slate-12"
           >{{ t('K_PROMOTORA.WORKSPACE.TARGET') }}</label
         >
-        <select
+        <Select
           v-if="['stop', 'start', 'restart'].includes(action)"
           id="native-target"
           v-model="target"
           :disabled="disabled"
-        >
-          <option value="clt">{{ t('K_PROMOTORA.CLT_WORKER') }}</option>
-          <option value="sales">{{ t('K_PROMOTORA.WORKSPACE.SALES') }}</option>
-        </select>
+          :aria-label="t('K_PROMOTORA.WORKSPACE.TARGET')"
+          :options="[
+            { value: 'clt', label: t('K_PROMOTORA.CLT_WORKER') },
+            { value: 'sales', label: t('K_PROMOTORA.WORKSPACE.SALES') },
+          ]"
+        />
         <div v-if="action === 'configure'" class="grid gap-3 md:grid-cols-2">
           <div
             v-for="(spec, key) in detail.catalog"
@@ -253,14 +263,13 @@ function operation() {
             <label :for="`setting-${key}`" class="text-sm text-n-slate-12">{{
               spec.label
             }}</label>
-            <input
+            <Checkbox
               v-if="spec.type === 'boolean'"
               :id="`setting-${key}`"
               v-model="settings[key]"
-              type="checkbox"
               :disabled="disabled"
             />
-            <input
+            <Input
               v-else-if="spec.type === 'number'"
               :id="`setting-${key}`"
               v-model.number="settings[key]"
@@ -269,7 +278,7 @@ function operation() {
               :max="spec.max"
               :disabled="disabled"
             />
-            <input
+            <Input
               v-else
               :id="`setting-${key}`"
               v-model="settings[key]"
@@ -281,6 +290,8 @@ function operation() {
         </div>
         <Button
           v-if="canChangeNative('operations:command')"
+          size="sm"
+          class="self-start justify-self-start"
           type="submit"
           :disabled="
             disabled ||
@@ -295,18 +306,18 @@ function operation() {
         v-if="canChangeNative('operations:pause')"
         class="flex flex-wrap items-center gap-3"
       >
-        <label for="native-pause" class="text-sm text-n-slate-12">{{
-          t('K_PROMOTORA.WORKSPACE.PAUSE_MINUTES')
-        }}</label
-        ><input
+        <Input
           id="native-pause"
           v-model.number="minutes"
+          :label="t('K_PROMOTORA.WORKSPACE.PAUSE_MINUTES')"
           type="number"
           min="1"
           max="1440"
           :disabled="disabled"
         />
         <Button
+          size="sm"
+          class="self-start justify-self-start"
           :disabled="disabled || reason.trim().length < 10"
           :label="t('K_PROMOTORA.WORKSPACE.PAUSE')"
           @click="
@@ -314,6 +325,8 @@ function operation() {
           "
         />
         <Button
+          size="sm"
+          class="self-start justify-self-start"
           :disabled="disabled || reason.trim().length < 10"
           :label="t('K_PROMOTORA.WORKSPACE.RESUME')"
           @click="
@@ -326,6 +339,33 @@ function operation() {
       <p class="text-sm text-n-slate-12">
         {{ detail.remote_id }} · {{ detail.product }} · {{ detail.status }}
       </p>
+      <p v-if="detail.selection?.parallel" class="text-sm text-n-slate-11">
+        {{
+          t(
+            detail.selection.selected
+              ? 'K_PROMOTORA.PIVOT.SELECTED'
+              : 'K_PROMOTORA.PIVOT.SELECTION_REQUIRED'
+          )
+        }}
+      </p>
+      <Button
+        v-if="
+          detail.selection?.parallel &&
+          !detail.selection.selected &&
+          !detail.terminal &&
+          canChangeNative('proposals:select')
+        "
+        class="self-start"
+        size="sm"
+        :disabled="disabled || reason.trim().length < 10"
+        :label="t('K_PROMOTORA.PIVOT.SELECT_CONTRACT')"
+        @click="
+          review('proposal.select', detail.id, {
+            version: detail.selection.revision,
+            confirm: true,
+          })
+        "
+      />
       <div
         v-if="
           detail.origin === 'worker' &&
@@ -334,17 +374,17 @@ function operation() {
         "
         class="flex flex-col gap-3"
       >
-        <label for="native-remote" class="text-sm text-n-slate-12">{{
-          t('K_PROMOTORA.WORKSPACE.REMOTE_ID')
-        }}</label
-        ><input
+        <Input
           id="native-remote"
           v-model="remoteId"
+          :label="t('K_PROMOTORA.WORKSPACE.REMOTE_ID')"
           type="text"
           inputmode="numeric"
           :disabled="disabled"
         />
         <Button
+          size="sm"
+          class="self-start justify-self-start"
           :disabled="disabled || reason.trim().length < 10 || !remoteId"
           :label="t('K_PROMOTORA.WORKSPACE.RECONCILE')"
           @click="review('crm.reconcile', detail.id, { remoteId })"
@@ -354,24 +394,22 @@ function operation() {
         v-if="canChangeNative('proposal:send') && !detail.terminal"
         class="flex flex-col gap-3"
       >
-        <label for="native-consent-message" class="text-sm text-n-slate-12">{{
-          t('K_PROMOTORA.WORKSPACE.CONSENT_MESSAGE')
-        }}</label
-        ><input
+        <Input
           id="native-consent-message"
           v-model="consentMessageId"
+          :label="t('K_PROMOTORA.WORKSPACE.CONSENT_MESSAGE')"
           type="text"
           inputmode="numeric"
           :disabled="disabled"
         />
         <label class="flex items-center gap-2 text-sm text-n-slate-12"
-          ><input
-            v-model="consentConfirmed"
-            type="checkbox"
-            :disabled="disabled"
-          />{{ t('K_PROMOTORA.WORKSPACE.CONSENT_CONFIRMED') }}</label
+          ><Checkbox v-model="consentConfirmed" :disabled="disabled" />{{
+            t('K_PROMOTORA.WORKSPACE.CONSENT_CONFIRMED')
+          }}</label
         >
         <Button
+          size="sm"
+          class="self-start justify-self-start"
           :disabled="
             disabled ||
             !consentConfirmed ||
@@ -405,35 +443,30 @@ function operation() {
       <label for="native-unknown-message" class="text-sm text-n-slate-12">{{
         t('K_PROMOTORA.WORKSPACE.UNKNOWN_MESSAGE')
       }}</label>
-      <select
+      <Select
         id="native-unknown-message"
         v-model="uncertainMessage"
         :disabled="disabled"
-      >
-        <option value="">
-          {{ t('K_PROMOTORA.WORKSPACE.SELECT_REQUEST') }}
-        </option>
-        <option
-          v-for="item in detail.messages.filter(
-            message => message.state === 'unknown'
-          )"
-          :key="item.id"
-          :value="item.id"
-        >
-          {{ item.created_at }}
-        </option>
-      </select>
-      <label for="native-message-remote" class="text-sm text-n-slate-12">{{
-        t('K_PROMOTORA.WORKSPACE.VERIFIED_MESSAGE_ID')
-      }}</label>
-      <input
+        :aria-label="t('K_PROMOTORA.WORKSPACE.UNKNOWN_MESSAGE')"
+        :options="[
+          { value: '', label: t('K_PROMOTORA.WORKSPACE.SELECT_REQUEST') },
+          ...detail.messages
+            .filter(item => item.state === 'unknown')
+            .map(item => ({ value: item.id, label: item.created_at })),
+        ]"
+      />
+
+      <Input
         id="native-message-remote"
         v-model="messageRemoteId"
+        :label="t('K_PROMOTORA.WORKSPACE.VERIFIED_MESSAGE_ID')"
         type="text"
         inputmode="numeric"
         :disabled="disabled"
       />
       <Button
+        size="sm"
+        class="self-start justify-self-start"
         :disabled="
           disabled ||
           !uncertainMessage ||
@@ -469,49 +502,47 @@ function operation() {
       <p class="text-sm text-n-slate-11">
         {{ t('K_PROMOTORA.WORKSPACE.HOMOLOGATION_HELP') }}
       </p>
-      <label for="adapter-contract" class="text-sm text-n-slate-12">{{
-        t('K_PROMOTORA.WORKSPACE.CONTRACT_REFERENCE')
-      }}</label>
-      <input
+
+      <Input
         id="adapter-contract"
         v-model="contractReference"
+        :label="t('K_PROMOTORA.WORKSPACE.CONTRACT_REFERENCE')"
         type="text"
         required
         maxlength="500"
         :disabled="disabled"
       />
-      <label for="adapter-evidence" class="text-sm text-n-slate-12">{{
-        t('K_PROMOTORA.WORKSPACE.EVIDENCE_REFERENCE')
-      }}</label>
-      <input
+
+      <Input
         id="adapter-evidence"
         v-model="evidenceReference"
+        :label="t('K_PROMOTORA.WORKSPACE.EVIDENCE_REFERENCE')"
         type="text"
         required
         maxlength="500"
         :disabled="disabled"
       />
-      <label for="adapter-observed" class="text-sm text-n-slate-12">{{
-        t('K_PROMOTORA.WORKSPACE.OBSERVED_AT')
-      }}</label>
-      <input
+
+      <Input
         id="adapter-observed"
         v-model="observedAt"
+        :label="t('K_PROMOTORA.WORKSPACE.OBSERVED_AT')"
         type="datetime-local"
         required
         :disabled="disabled"
       />
-      <label for="adapter-expiry" class="text-sm text-n-slate-12">{{
-        t('K_PROMOTORA.WORKSPACE.EXPIRES_AT')
-      }}</label>
-      <input
+
+      <Input
         id="adapter-expiry"
         v-model="expiresAt"
+        :label="t('K_PROMOTORA.WORKSPACE.EXPIRES_AT')"
         type="datetime-local"
         required
         :disabled="disabled"
       />
       <Button
+        size="sm"
+        class="self-start justify-self-start"
         type="submit"
         :disabled="
           disabled ||
@@ -522,12 +553,10 @@ function operation() {
       />
     </form>
     <div class="flex flex-col gap-1">
-      <label for="native-reason" class="text-sm text-n-slate-12">{{
-        t('K_PROMOTORA.COMMAND.REASON')
-      }}</label
-      ><input
+      <Input
         id="native-reason"
         v-model="reason"
+        :label="t('K_PROMOTORA.COMMAND.REASON')"
         type="text"
         minlength="10"
         maxlength="300"

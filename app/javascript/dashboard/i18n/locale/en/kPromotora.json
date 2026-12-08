@@ -781,6 +781,7 @@
       "SUPPLEMENTAL": "Additional Hub restrictions are published under Products and Partner products. They add to engine criteria and do not replace individual integration validation."
     },
     "PIVOT": {
+      "SYNTHETIC": "Test proposal",
       "HELP": "One row per request and one column per partner. Each proposal keeps its own pipeline.",
       "REQUEST": "Customer / request",
       "SOLICITATION": "Request",

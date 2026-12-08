@@ -67,3 +67,22 @@ it('pivots independent partner proposals without merging journeys or replacing p
   expect(wrapper.emitted('open')).toEqual([['b']]);
   wrapper.unmount();
 });
+
+it('identifies synthetic proposals in the partner table', () => {
+  const wrapper = mount(ProposalPivot, {
+    props: {
+      proposals: [
+        {
+          id: 'test',
+          request_id: 'journey:test',
+          product: 'clt',
+          remote_id: '9000000031',
+          account_key: 'synthetic:session',
+        },
+      ],
+    },
+    global: { stubs: { Button: true } },
+  });
+  expect(wrapper.text()).toContain('K_PROMOTORA.PIVOT.SYNTHETIC');
+  wrapper.unmount();
+});

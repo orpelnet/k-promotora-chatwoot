@@ -781,6 +781,7 @@
       "SUPPLEMENTAL": "As restrições adicionais do Hub são publicadas em Produtos e Produtos por parceiro. Elas se somam aos critérios do motor e não substituem a homologação de cada integração."
     },
     "PIVOT": {
+      "SYNTHETIC": "Proposta de teste",
       "HELP": "Uma linha por solicitação e uma coluna por parceiro. Cada proposta mantém sua própria esteira.",
       "REQUEST": "Cliente / solicitação",
       "SOLICITATION": "Solicitação",

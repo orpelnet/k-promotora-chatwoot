@@ -92,6 +92,11 @@ function observed(value) {
                       id: proposal.remote_id,
                     })
                   }}</span>
+                  <span
+                    v-if="proposal.account_key?.startsWith('synthetic:')"
+                    class="text-xs font-medium text-n-amber-11"
+                    >{{ t('K_PROMOTORA.PIVOT.SYNTHETIC') }}</span
+                  >
                   <span>{{ proposal.status || t('K_PROMOTORA.NO_DATA') }}</span>
                   <span
                     v-if="proposal.pending_code || proposal.has_pending"

@@ -18,7 +18,18 @@ const { t, locale } = useI18n();
 const { canConfigureHub, canPublishHub, canUseNative } = useKPromotoraAccess();
 const editor = ref(null);
 const policy = ref(null);
-const kind = ref('partners');
+const kind = ref(
+  [
+    'partners',
+    'products',
+    'accounts',
+    'bindings',
+    'eligibility',
+    'motor',
+  ].includes(route.query?.view)
+    ? route.query.view
+    : 'partners'
+);
 const records = ref([]);
 const next = ref(null);
 const environment = ref('');

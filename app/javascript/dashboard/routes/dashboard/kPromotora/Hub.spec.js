@@ -3,7 +3,7 @@ import { reactive } from 'vue';
 import Hub from './Hub.vue';
 import api from 'dashboard/api/kPromotora';
 
-const route = reactive({ params: { accountId: '1' } });
+const route = reactive({ params: { accountId: '1' }, query: {} });
 vi.mock('dashboard/composables/useKPromotoraAccess', () => ({
   useKPromotoraAccess: () => ({
     canConfigureHub: false,
@@ -28,6 +28,16 @@ describe('K Promotora Hub', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     route.params.accountId = '1';
+    route.query = {};
+  });
+
+  it('opens the existing eligibility screen from its direct link', async () => {
+    route.query = { view: 'eligibility' };
+    const wrapper = render();
+    await flushPromises();
+    expect(wrapper.find('select').element.value).toBe('eligibility');
+    expect(api.hub).not.toHaveBeenCalled();
+    wrapper.unmount();
   });
 
   it('renders scoped catalog data and fetches the next page without mutation controls', async () => {
